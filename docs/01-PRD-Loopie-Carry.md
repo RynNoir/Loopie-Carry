@@ -297,7 +297,7 @@ ai_logs          id, feature, provider, model, input_summary, output, tokens_in,
 | Framework | Laravel (versi stabil terbaru) + Blade + Livewire |
 | Styling | Tailwind CSS |
 | Database | MySQL 8 (min. 5.7) |
-| Auth | Laravel Breeze (Blade/Livewire) |
+| Auth | Starter kit autentikasi Livewire resmi Laravel (atau Breeze bila masih didukung) |
 | Pembayaran | Midtrans Snap |
 | Ongkir | RajaOngkir Komerce API |
 | AI | Gemini / OpenAI / Claude via `Http` facade atau package Prism |

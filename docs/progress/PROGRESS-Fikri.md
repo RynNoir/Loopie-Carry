@@ -9,8 +9,6 @@
 ## Ringkasan Fitur
 | Fitur | Judul | Butuh | Gelombang · Antrean | Status | Branch | Tanggal |
 |---|---|---|---|---|---|---|
-| 0.4 | Skill UI/UX Pro Max & design-system | 0.3 (antrean #1) | Gel. 1 · #2 | ⬜ Belum | — | — |
-| 0.5 | Fondasi desain (layout, komponen, ikon, logo) | 0.4 | Gel. 1 · #2 | ⬜ Belum | — | — |
 | F01 | Landing page | Gelombang 1 | Gel. 2 · #6 | ⬜ Belum | — | — |
 | F02 | Katalog | F01 | Gel. 2 · #7 | ⬜ Belum | — | — |
 | F03 | Detail produk & pilihan opsi | F02 | Gel. 2 · #8 | ⬜ Belum | — | — |
@@ -63,4 +61,4 @@ _(belum ada entri)_
 
 **Dampak ke anggota lain:** <fungsi/komponen yang bisa dipakai orang lain, mis. "Shalwa F09 memakai ShippingService::cost()", atau "tidak ada">
 **Catatan & TODO:** <keputusan penting, bug yang diketahui, saran di luar lingkup>
-**Pesan commit:** `feat(F__): <ringkasan>`
+**Pesan commit:** `feat(F__): <ringkasan>` (tanpa Co-Authored-By / trailer AI)

@@ -13,6 +13,7 @@
 - [ ] Tampilan sesuai Design Guideline & dicek di layar 360 px (jika ada UI)
 - [ ] `docs/progress/PROGRESS-<Nama>.md` sudah diperbarui
 - [ ] Tidak ada `.env`, `vendor/`, `node_modules/`, atau file log yang ikut
+- [ ] Pesan commit & PR hanya tentang fitur (tanpa Co-Authored-By / tanda AI)
 
 ## Perlu diperhatikan reviewer
 - Migrasi baru: 
@@ -21,4 +22,4 @@
 - Variabel `.env` baru: 
 
 ## Cara menguji
-1. 
+1.

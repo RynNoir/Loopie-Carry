@@ -62,4 +62,4 @@ _(belum ada entri)_
 
 **Dampak ke anggota lain:** <fungsi/komponen yang bisa dipakai orang lain, mis. "Shalwa F09 memakai ShippingService::cost()", atau "tidak ada">
 **Catatan & TODO:** <keputusan penting, bug yang diketahui, saran di luar lingkup>
-**Pesan commit:** `feat(F__): <ringkasan>`
+**Pesan commit:** `feat(F__): <ringkasan>` (tanpa Co-Authored-By / trailer AI)

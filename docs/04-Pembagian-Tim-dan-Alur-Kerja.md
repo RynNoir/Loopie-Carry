@@ -195,6 +195,7 @@ Jika sedang di tengah fitur dan butuh perubahan terbaru dari `main`, minta agent
 - **Satu branch = satu fitur = satu PR.** Jangan menggabungkan dua nomor fitur.
 - Pesan commit: `<jenis>(F<nomor>): <ringkasan>` — jenis: `feat`, `fix`, `style`, `refactor`, `test`, `docs`, `chore`.
   Contoh: `feat(F08): hitung ongkir RajaOngkir dengan cache 6 jam`.
+- **Pesan commit cukup berisi tentang fitur.** Tanpa `Co-Authored-By: Claude`, `Signed-off-by`, "Generated with …", nama AI agent, atau tambahan lain. Jika agent atau editor menambahkannya otomatis, hapus sebelum commit. Aturan yang sama berlaku untuk judul & deskripsi PR.
 - **Jangan pakai `git add .`** — tambahkan file satu per satu sesuai daftar dari agent, supaya file tak sengaja (log, file sementara) tidak ikut.
 - **Jangan pernah commit:** `.env`, `vendor/`, `node_modules/`, `storage/` (selain `.gitignore`), `public/storage`, file `*.log`.
 - Branch `main` diproteksi: tidak bisa push langsung; merge hanya oleh **Reyhan** lewat PR (pilih **Squash and merge**).

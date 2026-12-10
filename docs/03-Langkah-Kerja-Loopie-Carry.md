@@ -6,14 +6,14 @@ Acuan wajib:
 - `docs/01-PRD-Loopie-Carry.md` — fitur, aturan bisnis, model data (§11)
 - `docs/02-Design-Guideline-Loopie-Carry.md` — warna, font, logo, ikon, komponen
 - `docs/04-Pembagian-Tim-dan-Alur-Kerja.md` — pembagian tim, gelombang, kepemilikan file, alur Git
-- `docs/design-system.md` — hasil Langkah 0.4 (gaya dari UI/UX Pro Max yang disesuaikan guideline)
+- `docs/design-system.md` — hasil Langkah 0.4 oleh Reyhan (gaya dari UI/UX Pro Max yang disesuaikan guideline)
 - `docs/progress/PROGRESS-<Nama>.md` — catatan progres tiap anggota
 
 **Cara pakai**
 - Setiap fitur punya: *Pemilik*, *Gelombang/antrean*, *Butuh*, *Tujuan*, *Tugas*, *Selesai jika*.
 - Kerjakan fitur **milikmu sendiri** sesuai urutan gelombang di `docs/04` §3. Jangan mulai fitur yang "Butuh"-nya belum di-merge ke `main`.
 - **Satu fitur = satu branch = satu Pull Request.** Beri perintah ke AI agent satu fitur per perintah (template di `docs/04` §7).
-- Di akhir fitur, agent memperbarui file progresmu dan memberi **Panduan Git**. Agent **tidak** melakukan commit/push; kamu yang menjalankannya (`docs/04` §6).
+- Di awal fitur, agent membuat branch sendiri. Di akhir fitur, agent memperbarui file progresmu dan memberi **Panduan Git**. Agent **tidak** menjalankan `git add`, `commit`, `push`; kamu yang menjalankannya (`docs/04` §6). Pesan commit hanya tentang fitur, tanpa `Co-Authored-By` atau tanda AI.
 
 **Urutan & pemilik**
 
@@ -21,7 +21,7 @@ Acuan wajib:
 |---|---|---|---|---|
 | 1 | — | 0.1 Lingkungan & akun | Semua | — |
 | 1 | #1 | 0.2 Buat project · 0.3 Fondasi data & akses | Reyhan | — |
-| 1 | #2 | 0.4 Skill UI/UX Pro Max · 0.5 Fondasi desain | Fikri | #1 |
+| 1 | #2 | 0.4 Skill UI/UX Pro Max · 0.5 Fondasi desain | Reyhan | #1 |
 | 2 | #3 | F05 Admin: kelola produk | Reyhan | Gel. 1 |
 | 2 | #4 | F08 Cek ongkir (RajaOngkir) | Shalwa | Gel. 1 |
 | 2 | #5 | F14 Dashboard admin & pengaturan | Sabrina | Gel. 1 |
@@ -90,7 +90,7 @@ npm install
 **Tujuan:** semua struktur bersama dibuat sekali di awal supaya anggota lain tidak perlu mengubah file yang sama.
 
 **Tugas**
-- **Auth & akses:** `composer require laravel/breeze --dev` → install (Blade + Livewire). Kolom `role` (customer/admin) & `phone` di `users`; middleware `admin`; seeder akun admin dari `.env` (`ADMIN_EMAIL`, `ADMIN_PASSWORD`). Tampilan login dirapikan Fikri di 0.5.
+- **Auth & akses:** pasang starter kit autentikasi Livewire resmi yang didukung versi Laravel terpasang (atau `laravel/breeze` Blade + Livewire bila masih didukung). Kolom `role` (customer/admin) & `phone` di `users`; middleware `admin`; seeder akun admin dari `.env` (`ADMIN_EMAIL`, `ADMIN_PASSWORD`). Tampilan login dirapikan di 0.5.
 - **Semua migrasi + model + relasi** sesuai PRD §11: `categories`, `products`, `product_images`, `product_options`, `option_values`, `custom_requests`, `custom_request_images`, `orders`, `order_items`, `payments`, `addresses`, `reviews`, `review_summaries`, `wishlists`, `gallery_items`, `settings`, `chat_sessions`, `chat_messages`, `ai_logs`, `jobs` (queue).
 - **Semua Enum** dengan `label()`/`color()`: `ProductType`, `OrderStatus` (beserta transisi yang diizinkan), `PaymentKind`, `PaymentStatus`, `CustomRequestStatus`.
 - **`Setting`** + helper `setting('key', default)` (di-cache) dan helper `rupiah($angka)` → `Rp35.000`.
@@ -103,7 +103,7 @@ npm install
 **Selesai jika:** `php artisan migrate:fresh --seed` sukses; admin bisa login dan `/admin` menolak pelanggan (403); file route di `routes/shop/` dan `routes/admin/` terbaca otomatis; test `PricingService` lulus.
 
 ### 0.4 Install skill UI/UX Pro Max & tentukan gaya desain
-**Pemilik:** Fikri · **Antrean:** #2 (bersama 0.5) · **Butuh:** #1
+**Pemilik:** Reyhan · **Antrean:** #2 (bersama 0.5) · **Butuh:** #1
 
 **Tujuan:** memakai skill UI/UX Pro Max untuk memilih gaya, pola layout, efek, dan aturan UX, **tanpa** mengganti warna, font, dan aturan di Design Guideline.
 
@@ -150,7 +150,7 @@ Jangan menulis kode aplikasi dulu.
 **Selesai jika:** `docs/design-system.md` ada, isinya memakai warna & font yang sama persis dengan guideline, dan kamu sudah membaca serta menyetujuinya.
 
 ### 0.5 Fondasi desain di kode
-**Pemilik:** Fikri · **Antrean:** #2 · **Butuh:** 0.4
+**Pemilik:** Reyhan · **Antrean:** #2 · **Butuh:** 0.4
 
 - Import font Fraunces, DM Sans, DM Mono.
 - Pasang logo dari `public/brand/` (header: `loopie-logo-horizontal.svg`; footer & sidebar admin: versi reverse) dan favicon (`favicon.svg`, `favicon-32.png`, `apple-touch-icon.png`). Jangan memakai ikon generik sebagai logo (Guideline §5).
@@ -625,6 +625,7 @@ Balas HANYA JSON sesuai format.
 - [ ] API key tidak muncul di source halaman
 
 ## Lampiran B — Struktur Folder
+"Reyhan → Fikri" = dibuat Reyhan di 0.5, dipelihara Fikri mulai Gelombang 2.
 ```
 AGENTS.md, CLAUDE.md   aturan AI agent (root)
 .agent/rules/          penunjuk aturan untuk Antigravity
@@ -639,13 +640,13 @@ app/
   Jobs/                GenerateProductListing, SummarizeProductReviews (Velisa) · ExpireUnpaidPayments (Sabrina)
   Models/              (Reyhan)
   Services/            PricingService (Reyhan) · ShippingService, OrderService (Shalwa) · PaymentService (Sabrina) · AI/AiClient (Velisa)
-config/                admin-menu.php (Fikri) · rajaongkir.php (Shalwa) · midtrans.php (Sabrina) · ai.php (Velisa)
+config/                admin-menu.php (Reyhan → Fikri) · rajaongkir.php (Shalwa) · midtrans.php (Sabrina) · ai.php (Velisa)
 docs/                  01–04, design-system.md, data-mitra.md, reference/ (screenshot), progress/PROGRESS-<Nama>.md
-public/brand/          logo & favicon (Fikri)
+public/brand/          logo & favicon (Reyhan → Fikri)
 resources/
-  css/                 app.css (Fikri)
-  svg/icons/           ikon kustom Loopie (Fikri)
-  views/               layouts/, components/ (Fikri) · shop/, admin/, livewire/ (per pemilik fitur)
+  css/                 app.css (Reyhan → Fikri)
+  svg/icons/           ikon kustom Loopie (Reyhan → Fikri)
+  views/               layouts/, components/ (Reyhan → Fikri) · shop/, admin/, livewire/ (per pemilik fitur)
 routes/
   web.php, admin.php   pemuat otomatis (Reyhan, jangan diedit)
   shop/<fitur>.php     satu file per fitur toko

@@ -61,6 +61,7 @@ Jika diminta menyinkronkan, jalankan `git fetch` dan `git pull origin main` di b
 ### 6.4 Aturan lain
 - Satu branch = satu fitur = satu Pull Request.
 - Merge ke `main` hanya dilakukan Reyhan lewat PR di GitHub; agent tidak melakukan merge ke `main`.
+- **Pesan commit hanya berisi tentang fitur.** Jangan menambahkan baris `Co-Authored-By`, `Signed-off-by`, "Generated with …", nama/tautan AI agent, emoji, atau trailer apa pun — baik di pesan commit maupun di judul/deskripsi PR yang disarankan.
 - Jangan pernah menyarankan `git add .`, dan jangan menyarankan meng-add `.env`, `vendor/`, `node_modules/`, `storage/`, atau `*.log`.
 
 ## 7. Setelah Fitur Selesai — Perbarui File Progres
@@ -87,7 +88,7 @@ Branch saat ini: <hasil git branch --show-current>  (dibuat agent di awal fitur)
            <file-2> \
            docs/progress/PROGRESS-<Nama>.md
 
-3. Commit
+3. Commit (hanya tentang fitur, tanpa Co-Authored-By / trailer AI apa pun)
    git commit -m "<jenis>(F<nomor>): <ringkasan singkat>" -m "<detail poin 1>" -m "<detail poin 2>"
 
 4. Push
