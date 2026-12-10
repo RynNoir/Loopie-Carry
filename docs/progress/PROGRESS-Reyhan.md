@@ -9,8 +9,10 @@
 ## Ringkasan Fitur
 | Fitur | Judul | Butuh | Gelombang · Antrean | Status | Branch | Tanggal |
 |---|---|---|---|---|---|---|
-| 0.2 | Buat project Laravel | — | Gel. 1 · #1 | ✅ Selesai (siap push) | `main` (commit awal) | 2026-12-11 |
+| 0.2 | Buat project Laravel | — | Gel. 1 · #1 | 🔀 Merged | `main` (commit awal) | 2026-12-11 |
 | 0.3 | Fondasi data & akses | 0.2 | Gel. 1 · #1 | ⬜ Belum | — | — |
+| 0.4 | Skill UI/UX Pro Max & design-system | 0.3 | Gel. 1 · #2 | ⬜ Belum | — | — |
+| 0.5 | Fondasi desain (layout, komponen, ikon, logo) | 0.4 | Gel. 1 · #2 | ⬜ Belum | — | — |
 | F05 | Admin: kelola produk | Gelombang 1 | Gel. 2 · #3 | ⬜ Belum | — | — |
 | F15 | Uji & deploy MVP | F01–F14 | Gel. 4 · #17 | ⬜ Belum | — | — |
 | F22b | Uji & rilis Tahap 2 | Gelombang 5 | Gel. 5 · #25 | ⬜ Belum | — | — |
@@ -29,7 +31,7 @@ Daftar kumulatif semua file yang dibuat/diubah Reyhan. Satu baris per file; perb
 ## Log Fitur
 Entri terbaru di paling atas.
 
-### 0.2 — Buat project Laravel · ✅ Selesai (siap push) · 2026-12-11
+### 0.2 — Buat project Laravel · 🔀 Merged · 2026-12-11
 **Branch:** `main` (commit awal, satu-satunya commit langsung ke `main`)
 **Ringkasan:** Project Laravel 13 sudah terpasang bersama isi starter kit dan terhubung ke database lokal `loopie_carry`. Halaman bawaan Laravel sudah bisa dibuka; belum ada fitur toko.
 
@@ -58,13 +60,14 @@ Entri terbaru di paling atas.
 
 **Checklist "Selesai jika"** (dari docs/03)
 - [x] `composer install`, `npm install`, `php artisan serve`, dan `npm run dev` berjalan di laptop Reyhan
-- [ ] Semua anggota bisa `git clone` dan menjalankan project — menunggu repo GitHub dibuat Reyhan
+- [ ] Semua anggota bisa `git clone` dan menjalankan project — repo sudah di-push; menunggu dicoba anggota lain
 
-**Dampak ke anggota lain:** semua anggota bisa clone setelah repo di-push, lalu ikuti "Cara menguji".
+**Dampak ke anggota lain:** semua anggota sudah bisa clone repo, lalu ikuti "Cara menguji".
 **Catatan & TODO:**
 - Database lokal Reyhan memakai MariaDB 10.4 (XAMPP).
 - Repo publik: jangan commit `.env` atau mengisi data pribadi mitra di `docs/data-mitra.md`.
-- Saran: samakan `.agent/rules/loopie-carry.md` (aturan Git lama) dan pemilik 0.4/0.5 di `docs/03` dengan `docs/04`.
+- Aturan Git di `.agent/rules` dan pemilik 0.4/0.5 di `docs/03` sudah disamakan dengan `docs/04`.
+- Saran: `docs/03` §0.2 masih menyebut repo private dan `git add .`; sesuaikan dengan keputusan repo publik dan `docs/04` §6.3.
 
 **Pesan commit:** `chore(0.2): init laravel + dokumen project`
 
@@ -102,4 +105,4 @@ Entri terbaru di paling atas.
 
 **Dampak ke anggota lain:** <fungsi/komponen yang bisa dipakai orang lain, mis. "Shalwa F09 memakai ShippingService::cost()", atau "tidak ada">
 **Catatan & TODO:** <keputusan penting, bug yang diketahui, saran di luar lingkup>
-**Pesan commit:** `feat(F__): <ringkasan>`
+**Pesan commit:** `feat(F__): <ringkasan>` (tanpa Co-Authored-By / trailer AI)
