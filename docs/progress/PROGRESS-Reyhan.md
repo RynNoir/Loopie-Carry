@@ -12,8 +12,8 @@
 | 0.2 | Buat project Laravel | — | Gel. 1 · #1 | 🔀 Merged | `main` (commit awal) | 2026-12-11 |
 | 0.3 | Fondasi data & akses | 0.2 | Gel. 1 · #1 | 🔀 Merged | `feat/0.3-fondasi-data` | 2026-12-11 |
 | 0.4 | Skill UI/UX Pro Max & design-system | 0.3 | Gel. 1 · #2 | 🔀 Merged | `feat/0.4-design-system` | 2026-12-11 |
-| 0.5 | Fondasi desain (layout, komponen, ikon, logo) | 0.4 | Gel. 1 · #2 | ✅ Selesai (siap PR) | `feat/0.5-fondasi-desain` | 2026-12-11 |
-| F05 | Admin: kelola produk | Gelombang 1 | Gel. 2 · #3 | ⬜ Belum | — | — |
+| 0.5 | Fondasi desain (layout, komponen, ikon, logo) | 0.4 | Gel. 1 · #2 | 🔀 Merged | `feat/0.5-fondasi-desain` | 2026-12-11 |
+| F05 | Admin: kelola produk | Gelombang 1 | Gel. 2 · #3 | ✅ Selesai (siap PR) | `feat/F05-admin-produk` | 2026-12-11 |
 | F15 | Uji & deploy MVP | F01–F14 | Gel. 4 · #17 | ⬜ Belum | — | — |
 | F22b | Uji & rilis Tahap 2 | Gelombang 5 | Gel. 5 · #25 | ⬜ Belum | — | — |
 
@@ -22,7 +22,7 @@ Daftar kumulatif semua file yang dibuat/diubah Reyhan. Satu baris per file; perb
 
 | File | Fungsi | Fitur |
 |---|---|---|
-| `composer.json`, `composer.lock` | Daftar paket PHP (Laravel 13) | 0.2 |
+| `composer.json`, `composer.lock` | Daftar paket PHP (Laravel 13) | 0.2, F05 |
 | `package.json`, `package-lock.json`, `.npmrc`, `vite.config.js` | Daftar paket & build frontend (Vite, Tailwind v4) | 0.2, 0.5 |
 | `.env.example` | Contoh pengaturan lokal untuk disalin anggota menjadi `.env` | 0.2 |
 | `config/app.php` | Pengaturan aplikasi; zona waktu dibaca dari `APP_TIMEZONE` | 0.2 |
@@ -39,7 +39,7 @@ Daftar kumulatif semua file yang dibuat/diubah Reyhan. Satu baris per file; perb
 | `routes/shop/home.php`, `routes/admin/dashboard.php`, `resources/views/admin/dashboard.blade.php` | Halaman sementara (diganti F01 dan F14) | 0.3, 0.5 |
 | `resources/views/auth/` | Tampilan login, daftar, dan lupa kata sandi | 0.3, 0.5 |
 | `lang/id/` | Pesan error Bahasa Indonesia | 0.3 |
-| `config/loopie.php`, `config/rajaongkir.php`, `config/midtrans.php`, `config/ai.php` | Pengaturan admin awal dan integrasi | 0.3 |
+| `config/loopie.php`, `config/rajaongkir.php`, `config/midtrans.php`, `config/ai.php` | Pengaturan admin awal, kategori wajib dimensi, dan integrasi | 0.3, F05 |
 | `database/migrations/2026_12_11_*` (6 file) | Semua tabel PRD §11 | 0.3 |
 | `database/seeders/`, `database/factories/` | Data awal, data contoh, dan pembuat data untuk test | 0.3 |
 | `tests/Feature/PricingServiceTest.php`, `FoundationTest.php`, `AccessTest.php`, `tests/TestCase.php` | Test fondasi | 0.3 |
@@ -52,11 +52,70 @@ Daftar kumulatif semua file yang dibuat/diubah Reyhan. Satu baris per file; perb
 | `resources/views/shop/home.blade.php` | Beranda sementara (diganti F01) | 0.5 |
 | `resources/views/shop/style-guide.blade.php`, `routes/shop/style-guide.php` | Halaman contoh komponen `/style-guide` (dihapus di F15) | 0.5 |
 | `tests/Feature/DesignTest.php`, `ExampleTest.php` | Test layout, menu, dan komponen | 0.5 |
+| `routes/admin/products.php`, `categories.php`, `gallery.php` | Alamat halaman kelola produk, kategori, galeri | F05 |
+| `app/Livewire/Admin/` (`ProductsIndex`, `ProductsForm`, `CategoriesIndex`, `GalleryIndex`, `Concerns/Sortable`) | Logika halaman kelola produk, kategori, galeri | F05 |
+| `resources/views/admin/products/`, `categories/`, `gallery/`, `partials/` | Tampilan halaman tersebut | F05 |
+| `app/Services/ImageUploader.php` | Menyimpan foto: maks. 1600 px, WebP | F05 |
+| `app/Providers/AppServiceProvider.php` | Aksi Livewire di halaman admin juga wajib admin | F05 |
+| `tests/Feature/AdminProductTest.php`, `AdminCategoryTest.php`, `AdminGalleryTest.php` | Test F05 | F05 |
 
 ## Log Fitur
 Entri terbaru di paling atas.
 
-### 0.5 — Fondasi desain · ✅ Selesai (siap PR) · 2026-12-11
+### F05 — Admin: kelola produk · ✅ Selesai (siap PR) · 2026-12-11
+**Branch:** `feat/F05-admin-produk`
+**Ringkasan:** Mitra bisa menambah, mengubah, dan menghapus produk, kategori, dan galeri sendiri dari panel admin. Foto otomatis dikecilkan dan diubah ke WebP. Produk yang dipublikasikan langsung berstatus aktif dan siap tampil di katalog.
+
+**File dibuat**
+| File | Fungsi |
+|---|---|
+| `routes/admin/products.php`, `categories.php`, `gallery.php` | Alamat halaman |
+| `app/Livewire/Admin/ProductsIndex.php` | Daftar produk: cari, filter, sakelar aktif/unggulan, hapus |
+| `app/Livewire/Admin/ProductsForm.php` | Form tambah/edit produk: foto, data, opsi variasi |
+| `app/Livewire/Admin/CategoriesIndex.php`, `GalleryIndex.php` | Kelola kategori dan galeri |
+| `app/Livewire/Admin/Concerns/Sortable.php` | Tombol naik/turun untuk mengatur urutan |
+| `app/Services/ImageUploader.php` | Memeriksa, mengecilkan, dan menghapus foto |
+| `resources/views/admin/products/`, `categories/`, `gallery/` | Tampilan |
+| `resources/views/admin/partials/` | Tombol halaman (`pagination`) dan sakelar (`switch`) untuk daftar admin |
+| `tests/Feature/AdminProductTest.php`, `AdminCategoryTest.php`, `AdminGalleryTest.php` | Test |
+
+**File diubah**
+| File | Perubahan | Milik |
+|---|---|---|
+| `composer.json`, `composer.lock` | Paket `intervention/image` | bersama |
+| `config/loopie.php` | Daftar kategori yang wajib dimensi (tas, karpet bunga) | sendiri |
+| `app/Providers/AppServiceProvider.php` | Aksi Livewire di halaman admin selalu dicek hak adminnya | sendiri |
+
+**Route baru:** `GET /admin/products` → `admin.products.index`, `/admin/products/create` → `admin.products.create`, `/admin/products/{product}/edit` → `admin.products.edit`, `/admin/categories` → `admin.categories.index`, `/admin/gallery` → `admin.gallery.index`
+**Database:** tidak ada
+**Variabel .env baru:** tidak ada
+**Paket baru:** `intervention/image` v4 (composer). Anggota lain jalankan `composer install` setelah menarik `main`.
+
+**Cara menguji**
+1. `composer install`, `npm run dev`, `php artisan serve`, masuk sebagai admin.
+2. Produk → Tambah Produk. Isi data, unggah 3 foto, tambah 2 grup opsi, lalu Publikasikan.
+3. Coba seret foto, matikan sakelar Aktif, dan hapus produk.
+4. `php artisan test --filter=Admin`
+
+**Checklist "Selesai jika"** (dari docs/03)
+- [x] Admin bisa membuat produk pre-order dengan 3 foto & 2 grup opsi (lewat test dan dicoba di Chrome)
+- [ ] Langsung tampil di katalog — produk sudah aktif di data, tetapi halaman katalog (F02, Fikri) belum ada; cek ulang setelah F02
+
+**Dampak ke anggota lain**
+- **Semua:** unggah foto pakai `app(ImageUploader::class)->store($file, 'nama-folder')` dan aturan `ImageUploader::RULES`, supaya hasilnya seragam.
+- **Sabrina:** daftar admin bisa memakai `$items->links('admin.partials.pagination')` dan `admin.partials.switch`.
+- **Velisa (F06):** buat `resources/views/admin/products/ai-panel.blade.php`; otomatis tampil di form produk. Isi form lewat `$wire.description`, `$wire.care_info`, dan `$wire.caption_medsos`.
+- **Fikri (F02/F03):** gunakan `Product::active()`. Produk aktif dari form admin selalu punya minimal 1 foto; foto pertama adalah foto utama.
+
+**Catatan & TODO:**
+- **Batas unggah PHP bawaan 2 MB.** Agar foto sampai 5 MB diterima, ubah `php.ini`: `upload_max_filesize = 10M`, `post_max_size = 64M`. Berlaku juga di server (F15).
+- Draf = produk nonaktif. Harga, berat, dan data wajib lain tetap harus diisi; hanya foto yang boleh kosong.
+- Produk yang pernah dipesan dan kategori yang masih dipakai tidak bisa dihapus.
+- Stok hanya untuk tipe Ready. Alamat (slug) tidak berubah saat nama diganti.
+
+**Pesan commit:** `feat(F05): admin kelola produk, kategori, dan galeri`
+
+### 0.5 — Fondasi desain · 🔀 Merged · 2026-12-11
 **Branch:** `feat/0.5-fondasi-desain`
 **Ringkasan:** Kerangka halaman toko dan admin, komponen, warna, font, ikon, dan logo sudah siap dipakai semua anggota. Halaman login dan daftar sudah memakai tampilan Loopie Carry. Semua komponen bisa dilihat di `/style-guide`.
 
