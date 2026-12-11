@@ -1,31 +1,17 @@
 @extends('auth.layout')
 
 @section('title', 'Daftar')
+@section('subtitle', 'Buat akun untuk belanja lebih mudah.')
 
 @section('content')
-    <form method="POST" action="{{ route('register') }}" class="space-y-4">
+    <form method="POST" action="{{ route('register') }}" class="space-y-5">
         @csrf
-        <div>
-            <label for="name" class="block font-bold">Nama</label>
-            <input id="name" name="name" type="text" value="{{ old('name') }}" autocomplete="name" required class="w-full border rounded px-3 py-2">
-        </div>
-        <div>
-            <label for="email" class="block font-bold">Email</label>
-            <input id="email" name="email" type="email" value="{{ old('email') }}" autocomplete="username" required class="w-full border rounded px-3 py-2">
-        </div>
-        <div>
-            <label for="phone" class="block font-bold">No. HP / WhatsApp</label>
-            <input id="phone" name="phone" type="tel" value="{{ old('phone') }}" autocomplete="tel" class="w-full border rounded px-3 py-2">
-        </div>
-        <div>
-            <label for="password" class="block font-bold">Kata sandi</label>
-            <input id="password" name="password" type="password" autocomplete="new-password" required class="w-full border rounded px-3 py-2">
-        </div>
-        <div>
-            <label for="password_confirmation" class="block font-bold">Ulangi kata sandi</label>
-            <input id="password_confirmation" name="password_confirmation" type="password" autocomplete="new-password" required class="w-full border rounded px-3 py-2">
-        </div>
-        <button type="submit" class="w-full border rounded px-4 py-3 font-bold">Daftar</button>
+        <x-input name="name" label="Nama" autocomplete="name" required />
+        <x-input name="email" label="Email" type="email" autocomplete="username" required />
+        <x-input name="phone" label="No. HP / WhatsApp (opsional)" type="tel" autocomplete="tel" placeholder="0812-3456-7890" />
+        <x-input name="password" label="Kata sandi" type="password" autocomplete="new-password" hint="Minimal 8 karakter." required />
+        <x-input name="password_confirmation" label="Ulangi kata sandi" type="password" autocomplete="new-password" required />
+        <x-button type="submit" class="w-full">Daftar</x-button>
     </form>
-    <p class="mt-4">Sudah punya akun? <a href="{{ route('login') }}" class="underline">Masuk</a></p>
+    <p class="mt-6 text-center">Sudah punya akun? <a href="{{ route('login') }}" class="link">Masuk</a></p>
 @endsection

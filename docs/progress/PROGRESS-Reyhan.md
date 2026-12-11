@@ -11,8 +11,8 @@
 |---|---|---|---|---|---|---|
 | 0.2 | Buat project Laravel | — | Gel. 1 · #1 | 🔀 Merged | `main` (commit awal) | 2026-12-11 |
 | 0.3 | Fondasi data & akses | 0.2 | Gel. 1 · #1 | 🔀 Merged | `feat/0.3-fondasi-data` | 2026-12-11 |
-| 0.4 | Skill UI/UX Pro Max & design-system | 0.3 | Gel. 1 · #2 | ✅ Selesai (siap PR) | `feat/0.4-design-system` | 2026-12-11 |
-| 0.5 | Fondasi desain (layout, komponen, ikon, logo) | 0.4 | Gel. 1 · #2 | ⬜ Belum | — | — |
+| 0.4 | Skill UI/UX Pro Max & design-system | 0.3 | Gel. 1 · #2 | 🔀 Merged | `feat/0.4-design-system` | 2026-12-11 |
+| 0.5 | Fondasi desain (layout, komponen, ikon, logo) | 0.4 | Gel. 1 · #2 | ✅ Selesai (siap PR) | `feat/0.5-fondasi-desain` | 2026-12-11 |
 | F05 | Admin: kelola produk | Gelombang 1 | Gel. 2 · #3 | ⬜ Belum | — | — |
 | F15 | Uji & deploy MVP | F01–F14 | Gel. 4 · #17 | ⬜ Belum | — | — |
 | F22b | Uji & rilis Tahap 2 | Gelombang 5 | Gel. 5 · #25 | ⬜ Belum | — | — |
@@ -23,32 +23,100 @@ Daftar kumulatif semua file yang dibuat/diubah Reyhan. Satu baris per file; perb
 | File | Fungsi | Fitur |
 |---|---|---|
 | `composer.json`, `composer.lock` | Daftar paket PHP (Laravel 13) | 0.2 |
-| `package.json`, `package-lock.json`, `.npmrc`, `vite.config.js` | Daftar paket & build frontend (Vite, Tailwind v4) | 0.2 |
+| `package.json`, `package-lock.json`, `.npmrc`, `vite.config.js` | Daftar paket & build frontend (Vite, Tailwind v4) | 0.2, 0.5 |
 | `.env.example` | Contoh pengaturan lokal untuk disalin anggota menjadi `.env` | 0.2 |
 | `config/app.php` | Pengaturan aplikasi; zona waktu dibaca dari `APP_TIMEZONE` | 0.2 |
 | `app/`, `bootstrap/`, `config/`, `database/`, `public/`, `resources/`, `routes/`, `storage/`, `tests/`, `artisan`, `phpunit.xml` | Kerangka bawaan Laravel | 0.2 |
 | `app/Enums/` (5 file) | Tipe produk dan semua status, lengkap dengan label, warna, dan transisi yang diizinkan | 0.3 |
 | `app/Models/` (20 file) | Model semua tabel beserta relasinya | 0.3 |
 | `app/Services/PricingService.php` | Satu-satunya tempat menghitung harga dan DP | 0.3 |
-| `app/helpers.php` | Helper `rupiah()` dan `setting()` | 0.3 |
+| `app/helpers.php` | Helper `rupiah()`, `setting()`, dan `menu_url()` | 0.3, 0.5 |
 | `app/Exceptions/InvalidStatusTransition.php` | Error saat status diubah ke status yang tidak diizinkan | 0.3 |
 | `app/Actions/Fortify/`, `app/Providers/FortifyServiceProvider.php`, `app/Http/Responses/LoginResponse.php`, `config/fortify.php` | Login, daftar, dan lupa kata sandi | 0.3 |
 | `app/Http/Middleware/EnsureUserIsAdmin.php` | Menolak selain admin di `/admin` (403) | 0.3 |
 | `bootstrap/app.php`, `bootstrap/providers.php` | Memasang route admin, middleware `admin`, dan Fortify | 0.3 |
 | `routes/web.php`, `routes/admin.php` | Pemuat otomatis route per fitur | 0.3 |
-| `routes/shop/home.php`, `routes/admin/dashboard.php`, `resources/views/admin/dashboard.blade.php` | Halaman sementara (diganti F01 dan F14) | 0.3 |
-| `resources/views/auth/` | Tampilan login/daftar sederhana (dirapikan di 0.5) | 0.3 |
+| `routes/shop/home.php`, `routes/admin/dashboard.php`, `resources/views/admin/dashboard.blade.php` | Halaman sementara (diganti F01 dan F14) | 0.3, 0.5 |
+| `resources/views/auth/` | Tampilan login, daftar, dan lupa kata sandi | 0.3, 0.5 |
 | `lang/id/` | Pesan error Bahasa Indonesia | 0.3 |
 | `config/loopie.php`, `config/rajaongkir.php`, `config/midtrans.php`, `config/ai.php` | Pengaturan admin awal dan integrasi | 0.3 |
 | `database/migrations/2026_12_11_*` (6 file) | Semua tabel PRD §11 | 0.3 |
 | `database/seeders/`, `database/factories/` | Data awal, data contoh, dan pembuat data untuk test | 0.3 |
 | `tests/Feature/PricingServiceTest.php`, `FoundationTest.php`, `AccessTest.php`, `tests/TestCase.php` | Test fondasi | 0.3 |
-| `docs/design-system.md` | Arah gaya, struktur landing page, animasi, pola layout, dan checklist UX | 0.4 |
+| `docs/design-system.md` | Arah gaya, struktur landing page, animasi, pola layout, dan checklist UX | 0.4, 0.5 |
+| `docs/02-Design-Guideline-Loopie-Carry.md` | Design Guideline; memuat empat keputusan desain | 0.5 |
+| `resources/css/app.css` | Warna, font, dan kelas tampilan bersama | 0.5 |
+| `resources/views/layouts/` | Kerangka halaman toko dan admin | 0.5 |
+| `resources/views/components/` | Komponen bersama: ikon, tombol, kartu, badge, harga, input, toast, dll. | 0.5 |
+| `config/shop-menu.php`, `config/admin-menu.php` | Daftar menu toko dan admin | 0.5 |
+| `resources/views/shop/home.blade.php` | Beranda sementara (diganti F01) | 0.5 |
+| `resources/views/shop/style-guide.blade.php`, `routes/shop/style-guide.php` | Halaman contoh komponen `/style-guide` (dihapus di F15) | 0.5 |
+| `tests/Feature/DesignTest.php`, `ExampleTest.php` | Test layout, menu, dan komponen | 0.5 |
 
 ## Log Fitur
 Entri terbaru di paling atas.
 
-### 0.4 — Skill UI/UX Pro Max & design-system · ✅ Selesai (siap PR) · 2026-12-11
+### 0.5 — Fondasi desain · ✅ Selesai (siap PR) · 2026-12-11
+**Branch:** `feat/0.5-fondasi-desain`
+**Ringkasan:** Kerangka halaman toko dan admin, komponen, warna, font, ikon, dan logo sudah siap dipakai semua anggota. Halaman login dan daftar sudah memakai tampilan Loopie Carry. Semua komponen bisa dilihat di `/style-guide`.
+
+**File dibuat**
+| File | Fungsi |
+|---|---|
+| `resources/views/layouts/shop.blade.php` | Kerangka halaman toko: header, menu bawah di HP, footer |
+| `resources/views/layouts/admin.blade.php` | Kerangka halaman admin: sidebar (jadi menu geser di HP) dan bar atas |
+| `resources/views/layouts/partials/head.blade.php` | Bagian `<head>` bersama: judul, font, CSS |
+| `resources/views/components/` (12 file) | `icon`, `icon/loopie`, `button`, `card`, `badge`, `type-label`, `status-badge`, `price`, `input`, `info-banner`, `empty-state`, `toast` |
+| `config/shop-menu.php`, `config/admin-menu.php` | Daftar menu |
+| `resources/views/shop/home.blade.php` | Beranda sementara |
+| `resources/views/shop/style-guide.blade.php`, `routes/shop/style-guide.php` | Halaman contoh komponen |
+| `tests/Feature/DesignTest.php` | Test layout, menu, dan komponen |
+
+**File diubah**
+| File | Perubahan | Milik |
+|---|---|---|
+| `resources/css/app.css` | Token warna/font dan kelas tampilan | sendiri |
+| `resources/views/auth/` (6 file), `resources/views/admin/dashboard.blade.php` | Memakai tampilan baru | sendiri |
+| `app/helpers.php` | Helper `menu_url()` | sendiri |
+| `routes/shop/home.php` | Membuka beranda sementara | sendiri |
+| `vite.config.js` | Font bawaan Laravel dilepas | sendiri |
+| `tests/Feature/ExampleTest.php` | Memakai database test | sendiri |
+| `docs/02-Design-Guideline-Loopie-Carry.md`, `docs/design-system.md` | Empat keputusan desain dicatat (atas izin Reyhan) | bersama |
+| `resources/views/welcome.blade.php` | Dihapus (halaman bawaan Laravel) | sendiri |
+
+**Route baru:** `GET /style-guide` → hanya aktif di komputer lokal dan test
+**Database:** tidak ada
+**Variabel .env baru:** tidak ada
+**Paket baru:** tidak ada
+
+**Cara menguji**
+1. `npm run dev` dan `php artisan serve`, lalu buka `/style-guide` di lebar 360 px dan desktop.
+2. Buka `/login` dan `/register`; coba login dengan sandi salah.
+3. Masuk sebagai admin, kecilkan layar, buka menu. Tekan Esc → menu tertutup.
+4. `php artisan test`
+
+**Checklist "Selesai jika"** (dari docs/03)
+- [x] `/style-guide` tampil rapi di 360 px dan desktop (diuji di Chrome 360, 768, dan 1280 px)
+- [x] 38 test lulus
+
+**Dampak ke anggota lain**
+- **Semua (halaman toko):** `@extends('layouts.shop')` dengan section `title`, `description`, `back`, `hideBottomNav`, `content`. Untuk Livewire: `#[Layout('layouts::shop', ['title' => '…'])]`.
+- **Semua (halaman admin):** `@extends('layouts.admin')` atau `#[Layout('layouts::admin', ['title' => '…'])]`.
+- **Semua:** menu admin muncul sendiri setelah route-nya ada, jadi **pakai nama route persis** seperti di `config/admin-menu.php`. Menu toko memakai nama di `config/shop-menu.php` dan `cart` untuk keranjang; sebelum route ada, tautannya `#`.
+- **Semua:** toast dari Livewire `$this->dispatch('toast', message: '…', type: 'error')`, dari controller `->with('toast', '…')`. Badge status: `<x-status-badge>`, harga: `<x-price>`.
+- **Fikri:** mulai Gelombang 2 memelihara layout, komponen, CSS, dan menu. F01 mengganti `resources/views/shop/home.blade.php`.
+- **Shalwa:** F07 cukup membuat `resources/views/shop/cart-badge.blade.php` untuk angka keranjang di header.
+- **Sabrina:** angka di menu admin lewat `View::share('adminBadges', ['admin.custom-requests.index' => 3])`.
+- **Velisa:** F21 cukup membuat `resources/views/shop/loopie.blade.php`; otomatis tampil di halaman toko.
+
+**Catatan & TODO:**
+- Font dan ikon dimuat dari Google Fonts, jadi perlu internet.
+- Tombol notifikasi di bar atas admin belum dibuat karena belum ada fiturnya.
+- `/style-guide` dihapus di F15.
+
+**Pesan commit:** `feat(0.5): fondasi desain`
+
+### 0.4 — Skill UI/UX Pro Max & design-system · 🔀 Merged · 2026-12-11
 **Branch:** `feat/0.4-design-system`
 **Ringkasan:** Panduan gaya tampilan sudah ditulis di `docs/design-system.md`. Isinya mengikuti warna, font, dan komponen Design Guideline, ditambah arahan layout, animasi, dan checklist UX.
 
@@ -70,12 +138,12 @@ Entri terbaru di paling atas.
 **Checklist "Selesai jika"** (dari docs/03)
 - [x] `docs/design-system.md` ada
 - [x] Warna dan font sama persis dengan Design Guideline
-- [ ] Reyhan sudah membaca dan menyetujui
+- [x] Reyhan sudah membaca dan menyetujui
 
 **Dampak ke anggota lain:** Fikri memakai §3 untuk F01. Semua yang membuat halaman memakai §5 (layout) dan §6 (checklist sebelum PR).
 **Catatan & TODO:**
 - Skill tidak di-commit karena lisensinya tidak konsisten (README: CC-BY-NC-4.0, `package.json`: MIT), sedangkan repo publik dan tokonya komersial.
-- Empat usulan di §7.3 menunggu keputusan Reyhan sebelum 0.5.
+- Empat usulan di §7.3 sudah disetujui Reyhan dan diterapkan di 0.5.
 
 **Pesan commit:** `docs(0.4): tambah design system`
 
