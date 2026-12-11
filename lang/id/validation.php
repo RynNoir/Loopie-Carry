@@ -1,0 +1,47 @@
+<?php
+
+return [
+    'accepted' => ':Attribute harus disetujui.',
+    'after' => ':Attribute harus setelah :date.',
+    'after_or_equal' => ':Attribute harus :date atau setelahnya.',
+    'array' => ':Attribute harus berupa daftar.',
+    'boolean' => ':Attribute harus ya atau tidak.',
+    'confirmed' => 'Konfirmasi :attribute tidak cocok.',
+    'current_password' => 'Kata sandi salah.',
+    'date' => ':Attribute bukan tanggal yang benar.',
+    'email' => ':Attribute harus alamat email yang benar.',
+    'enum' => 'Pilihan :attribute tidak tersedia.',
+    'exists' => 'Pilihan :attribute tidak tersedia.',
+    'file' => ':Attribute harus berupa file.',
+    'image' => ':Attribute harus berupa gambar.',
+    'in' => 'Pilihan :attribute tidak tersedia.',
+    'integer' => ':Attribute harus berupa angka bulat.',
+    'max' => [
+        'array' => ':Attribute maksimal :max item.',
+        'file' => 'Ukuran :attribute maksimal :max KB.',
+        'numeric' => ':Attribute maksimal :max.',
+        'string' => ':Attribute maksimal :max karakter.',
+    ],
+    'mimes' => ':Attribute harus berformat: :values.',
+    'min' => [
+        'array' => ':Attribute minimal :min item.',
+        'file' => 'Ukuran :attribute minimal :min KB.',
+        'numeric' => ':Attribute minimal :min.',
+        'string' => ':Attribute minimal :min karakter.',
+    ],
+    'numeric' => ':Attribute harus berupa angka.',
+    'regex' => 'Format :attribute tidak benar.',
+    'required' => ':Attribute wajib diisi.',
+    'required_if' => ':Attribute wajib diisi.',
+    'string' => ':Attribute harus berupa teks.',
+    'unique' => ':Attribute sudah dipakai.',
+    'uploaded' => ':Attribute gagal diunggah.',
+    'url' => ':Attribute harus berupa tautan yang benar.',
+
+    'attributes' => [
+        'name' => 'nama',
+        'email' => 'email',
+        'phone' => 'no. HP',
+        'password' => 'kata sandi',
+    ],
+];
