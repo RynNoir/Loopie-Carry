@@ -10,7 +10,7 @@
 | Fitur | Judul | Butuh | Gelombang · Antrean | Status | Branch | Tanggal |
 |---|---|---|---|---|---|---|
 | 0.2 | Buat project Laravel | — | Gel. 1 · #1 | 🔀 Merged | `main` (commit awal) | 2026-12-11 |
-| 0.3 | Fondasi data & akses | 0.2 | Gel. 1 · #1 | ⬜ Belum | — | — |
+| 0.3 | Fondasi data & akses | 0.2 | Gel. 1 · #1 | ✅ Selesai (siap PR) | `feat/0.3-fondasi-data` | 2026-12-11 |
 | 0.4 | Skill UI/UX Pro Max & design-system | 0.3 | Gel. 1 · #2 | ⬜ Belum | — | — |
 | 0.5 | Fondasi desain (layout, komponen, ikon, logo) | 0.4 | Gel. 1 · #2 | ⬜ Belum | — | — |
 | F05 | Admin: kelola produk | Gelombang 1 | Gel. 2 · #3 | ⬜ Belum | — | — |
@@ -27,9 +27,75 @@ Daftar kumulatif semua file yang dibuat/diubah Reyhan. Satu baris per file; perb
 | `.env.example` | Contoh pengaturan lokal untuk disalin anggota menjadi `.env` | 0.2 |
 | `config/app.php` | Pengaturan aplikasi; zona waktu dibaca dari `APP_TIMEZONE` | 0.2 |
 | `app/`, `bootstrap/`, `config/`, `database/`, `public/`, `resources/`, `routes/`, `storage/`, `tests/`, `artisan`, `phpunit.xml` | Kerangka bawaan Laravel | 0.2 |
+| `app/Enums/` (5 file) | Tipe produk dan semua status, lengkap dengan label, warna, dan transisi yang diizinkan | 0.3 |
+| `app/Models/` (20 file) | Model semua tabel beserta relasinya | 0.3 |
+| `app/Services/PricingService.php` | Satu-satunya tempat menghitung harga dan DP | 0.3 |
+| `app/helpers.php` | Helper `rupiah()` dan `setting()` | 0.3 |
+| `app/Exceptions/InvalidStatusTransition.php` | Error saat status diubah ke status yang tidak diizinkan | 0.3 |
+| `app/Actions/Fortify/`, `app/Providers/FortifyServiceProvider.php`, `app/Http/Responses/LoginResponse.php`, `config/fortify.php` | Login, daftar, dan lupa kata sandi | 0.3 |
+| `app/Http/Middleware/EnsureUserIsAdmin.php` | Menolak selain admin di `/admin` (403) | 0.3 |
+| `bootstrap/app.php`, `bootstrap/providers.php` | Memasang route admin, middleware `admin`, dan Fortify | 0.3 |
+| `routes/web.php`, `routes/admin.php` | Pemuat otomatis route per fitur | 0.3 |
+| `routes/shop/home.php`, `routes/admin/dashboard.php`, `resources/views/admin/dashboard.blade.php` | Halaman sementara (diganti F01 dan F14) | 0.3 |
+| `resources/views/auth/` | Tampilan login/daftar sederhana (dirapikan di 0.5) | 0.3 |
+| `lang/id/` | Pesan error Bahasa Indonesia | 0.3 |
+| `config/loopie.php`, `config/rajaongkir.php`, `config/midtrans.php`, `config/ai.php` | Pengaturan admin awal dan integrasi | 0.3 |
+| `database/migrations/2026_12_11_*` (6 file) | Semua tabel PRD §11 | 0.3 |
+| `database/seeders/`, `database/factories/` | Data awal, data contoh, dan pembuat data untuk test | 0.3 |
+| `tests/Feature/PricingServiceTest.php`, `FoundationTest.php`, `AccessTest.php`, `tests/TestCase.php` | Test fondasi | 0.3 |
 
 ## Log Fitur
 Entri terbaru di paling atas.
+
+### 0.3 — Fondasi data & akses · ✅ Selesai (siap PR) · 2026-12-11
+**Branch:** `feat/0.3-fondasi-data`
+**Ringkasan:** Semua tabel, model, status, dan data contoh sudah tersedia sehingga anggota lain bisa mulai mengerjakan fiturnya. Login dan pendaftaran berjalan, dan halaman `/admin` hanya bisa dibuka admin.
+
+**File dibuat:** lihat baris 0.3 di Peta File Saya.
+
+**File diubah**
+| File | Perubahan | Milik |
+|---|---|---|
+| `app/Models/User.php` | Kolom `phone`, fungsi `isAdmin()`, dan relasi | sendiri |
+| `bootstrap/app.php`, `bootstrap/providers.php` | Route admin, middleware `admin`, Fortify | sendiri |
+| `routes/web.php` | Menjadi pemuat otomatis `routes/shop/*.php` | sendiri |
+| `database/seeders/DatabaseSeeder.php`, `database/factories/UserFactory.php` | Memanggil semua seeder; pembuat akun admin untuk test | sendiri |
+| `composer.json`, `composer.lock` | Paket baru dan pemuatan `app/helpers.php` | bersama |
+| `.env.example` | Menambah bagian per fitur | bersama |
+| `tests/TestCase.php` | Test tidak perlu `npm run build` | sendiri |
+
+**Route baru:** `GET /` → `home` (sementara), `GET /admin` → `admin.dashboard` (sementara), `/login`, `/register`, `/forgot-password`, `/reset-password`, `POST /logout`
+**Database:** 6 migrasi baru; migrasi bawaan tidak diubah. Tambahan dari PRD §11: `order_items.product_id` boleh kosong, `orders.destination_id`, `orders.actual_weight_gram`, `payments.reject_reason`, `products.caption_medsos`, `reviews.order_item_id`, dan status pembayaran `menunggu_verifikasi`.
+**Variabel .env baru:** `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `RAJAONGKIR_API_KEY`, `RAJAONGKIR_BASE_URL`, `MIDTRANS_SERVER_KEY`, `MIDTRANS_CLIENT_KEY`, `MIDTRANS_IS_PRODUCTION`, `AI_PROVIDER`, `AI_API_KEY`, `AI_MODEL`
+**Paket baru:** `livewire/livewire` (v4), `laravel/fortify`
+
+**Cara menguji**
+1. Isi `ADMIN_EMAIL` dan `ADMIN_PASSWORD` di `.env`.
+2. `composer install`, lalu `php artisan migrate:fresh --seed` (mengosongkan database lokal) dan `php artisan storage:link`.
+3. `php artisan serve`, buka `/login`, masuk sebagai admin → diarahkan ke `/admin`.
+4. Daftar akun baru di `/register`, buka `/admin` → ditolak (403).
+5. `php artisan test`
+
+**Checklist "Selesai jika"** (dari docs/03)
+- [x] `php artisan migrate:fresh --seed` sukses (MariaDB 10.4)
+- [x] Admin bisa login dan `/admin` menolak pelanggan (403) — lewat test otomatis
+- [x] File route di `routes/shop/` dan `routes/admin/` terbaca otomatis
+- [x] Test `PricingService` lulus (total 31 test lulus)
+
+**Dampak ke anggota lain**
+- **Semua:** buat route di `routes/shop/<fitur>.php` atau `routes/admin/<fitur>.php`. Di `routes/admin/`, prefix `/admin` dan nama `admin.` sudah otomatis, jadi cukup tulis `->name('orders.index')`.
+- **Semua:** ubah status lewat `$order->transitionTo(...)` atau `$customRequest->transitionTo(...)`, bukan mengisi kolom langsung. Waktu seperti `paid_full_at` tetap diisi fitur masing-masing.
+- **Fikri:** harga lewat `PricingService::price($product, [id_grup => id_nilai])`; cek kelengkapan dengan `isComplete()`. Foto lewat `$image->url()`. F01 mengganti isi `routes/shop/home.php`.
+- **Shalwa:** `PricingService::snapshot()` untuk `order_items.selected_options`, `downPayment($subtotal)` untuk DP, dan `OrderStatus::initialFor($type)` untuk status awal. `orders.shipping_cost` kosong berarti ongkir dikonfirmasi admin.
+- **Sabrina:** saat bukti diunggah, ubah pembayaran ke `menunggu_verifikasi` agar tidak kedaluwarsa otomatis. Telat DP → `kedaluwarsa`, telat pelunasan → `dibatalkan`. Simpan pengaturan lewat `Setting::set()`. F14 mengganti isi `routes/admin/dashboard.php`.
+- **Velisa:** caption medsos disimpan di `products.caption_medsos`; ulasan wajib mengisi `order_item_id`.
+
+**Catatan & TODO:**
+- Memakai Fortify, bukan Breeze, karena Breeze memasang Livewire 3 dan Tailwind v3. Verifikasi dua langkah dan passkey tidak diaktifkan.
+- Produk, galeri, dan pesanan masih contoh, dengan gambar pengganti. Data contoh tidak dibuat di server produksi.
+- `method` pembayaran, peran chat, dan `role` pengguna masih teks biasa (tidak ada Enum di docs/03).
+
+**Pesan commit:** `feat(0.3): fondasi data dan akses`
 
 ### 0.2 — Buat project Laravel · 🔀 Merged · 2026-12-11
 **Branch:** `main` (commit awal, satu-satunya commit langsung ke `main`)
