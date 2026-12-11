@@ -10,8 +10,8 @@
 | Fitur | Judul | Butuh | Gelombang · Antrean | Status | Branch | Tanggal |
 |---|---|---|---|---|---|---|
 | 0.2 | Buat project Laravel | — | Gel. 1 · #1 | 🔀 Merged | `main` (commit awal) | 2026-12-11 |
-| 0.3 | Fondasi data & akses | 0.2 | Gel. 1 · #1 | ✅ Selesai (siap PR) | `feat/0.3-fondasi-data` | 2026-12-11 |
-| 0.4 | Skill UI/UX Pro Max & design-system | 0.3 | Gel. 1 · #2 | ⬜ Belum | — | — |
+| 0.3 | Fondasi data & akses | 0.2 | Gel. 1 · #1 | 🔀 Merged | `feat/0.3-fondasi-data` | 2026-12-11 |
+| 0.4 | Skill UI/UX Pro Max & design-system | 0.3 | Gel. 1 · #2 | ✅ Selesai (siap PR) | `feat/0.4-design-system` | 2026-12-11 |
 | 0.5 | Fondasi desain (layout, komponen, ikon, logo) | 0.4 | Gel. 1 · #2 | ⬜ Belum | — | — |
 | F05 | Admin: kelola produk | Gelombang 1 | Gel. 2 · #3 | ⬜ Belum | — | — |
 | F15 | Uji & deploy MVP | F01–F14 | Gel. 4 · #17 | ⬜ Belum | — | — |
@@ -43,11 +43,43 @@ Daftar kumulatif semua file yang dibuat/diubah Reyhan. Satu baris per file; perb
 | `database/migrations/2026_12_11_*` (6 file) | Semua tabel PRD §11 | 0.3 |
 | `database/seeders/`, `database/factories/` | Data awal, data contoh, dan pembuat data untuk test | 0.3 |
 | `tests/Feature/PricingServiceTest.php`, `FoundationTest.php`, `AccessTest.php`, `tests/TestCase.php` | Test fondasi | 0.3 |
+| `docs/design-system.md` | Arah gaya, struktur landing page, animasi, pola layout, dan checklist UX | 0.4 |
 
 ## Log Fitur
 Entri terbaru di paling atas.
 
-### 0.3 — Fondasi data & akses · ✅ Selesai (siap PR) · 2026-12-11
+### 0.4 — Skill UI/UX Pro Max & design-system · ✅ Selesai (siap PR) · 2026-12-11
+**Branch:** `feat/0.4-design-system`
+**Ringkasan:** Panduan gaya tampilan sudah ditulis di `docs/design-system.md`. Isinya mengikuti warna, font, dan komponen Design Guideline, ditambah arahan layout, animasi, dan checklist UX.
+
+**File dibuat**
+| File | Fungsi |
+|---|---|
+| `docs/design-system.md` | Acuan tampilan untuk 0.5 dan semua fitur yang punya halaman |
+
+**File diubah:** tidak ada selain file progres ini
+**Route baru:** tidak ada
+**Database:** tidak ada
+**Variabel .env baru:** tidak ada
+**Paket baru:** tidak ada di project. Skill `uipro-cli` 2.2.3 dipasang hanya di laptop Reyhan (`.claude/skills/ui-ux-pro-max/`).
+
+**Cara menguji**
+1. Baca `docs/design-system.md`.
+2. Bandingkan §2 dengan Design Guideline §2–§4: warna dan font harus sama.
+
+**Checklist "Selesai jika"** (dari docs/03)
+- [x] `docs/design-system.md` ada
+- [x] Warna dan font sama persis dengan Design Guideline
+- [ ] Reyhan sudah membaca dan menyetujui
+
+**Dampak ke anggota lain:** Fikri memakai §3 untuk F01. Semua yang membuat halaman memakai §5 (layout) dan §6 (checklist sebelum PR).
+**Catatan & TODO:**
+- Skill tidak di-commit karena lisensinya tidak konsisten (README: CC-BY-NC-4.0, `package.json`: MIT), sedangkan repo publik dan tokonya komersial.
+- Empat usulan di §7.3 menunggu keputusan Reyhan sebelum 0.5.
+
+**Pesan commit:** `docs(0.4): tambah design system`
+
+### 0.3 — Fondasi data & akses · 🔀 Merged · 2026-12-11
 **Branch:** `feat/0.3-fondasi-data`
 **Ringkasan:** Semua tabel, model, status, dan data contoh sudah tersedia sehingga anggota lain bisa mulai mengerjakan fiturnya. Login dan pendaftaran berjalan, dan halaman `/admin` hanya bisa dibuka admin.
 
