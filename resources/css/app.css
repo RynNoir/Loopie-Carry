@@ -1,9 +1,97 @@
 @import 'tailwindcss';
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
-@source '../../storage/framework/views/*.php';
 
+/* Token dari docs/02-Design-Guideline §13. Font & ikon dimuat di layouts/partials/head. */
 @theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-        'Segoe UI Symbol', 'Noto Color Emoji';
+  --color-canvas: #F9EEE8;
+  --color-surface: #FFFFFF;
+  --color-mist: #F2DCD6;
+  --color-burgundy: #48121D;
+  --color-burgundy-deep: #351019;
+  --color-rose: #B77C7C;
+  --color-ink: #392321;
+  --color-muted: #6B5A5C;
+  --color-line: #D8BBA9;
+  --color-line-soft: #EBE0DB;
+  --color-ready-bg: #C1ECDC;
+  --color-ready-fg: #274E42;
+  --color-preorder-bg: #FDEBD0;
+  --color-preorder-fg: #7A4B12;
+  --color-danger-bg: #FFDAD6;
+  --color-danger-fg: #BA1A1A;
+
+  --font-display: "Fraunces", serif;
+  --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "DM Mono", ui-monospace, monospace;
+
+  --radius-input: 16px;
+  --radius-card: 24px;
+  --shadow-float: 0 8px 24px rgba(72, 18, 29, 0.18);
+
+  --default-transition-duration: 150ms;
+  --default-transition-timing-function: cubic-bezier(0.2, 0, 0, 1);
+}
+
+@layer base {
+  body { @apply bg-canvas font-sans text-[15px] leading-[1.6] text-ink lg:text-base; }
+  button, [type='submit'], label[for], select, summary { cursor: pointer; }
+  :disabled { cursor: not-allowed; }
+
+  /* Fokus keyboard: garis luar burgundy, canvas di latar gelap (.on-dark). */
+  :focus-visible { outline: 2px solid var(--color-burgundy); outline-offset: 2px; }
+  .on-dark :focus-visible { outline-color: var(--color-canvas); }
+}
+
+@layer components {
+  .btn           { @apply relative inline-flex items-center justify-center gap-2 h-12 px-6 rounded-full text-sm lg:text-[15px] font-bold text-center transition active:scale-[0.98] disabled:opacity-40 disabled:pointer-events-none; }
+  /* 40px di kartu & tabel; area sentuh tetap 44px. */
+  .btn-sm        { @apply h-10 px-5 after:absolute after:inset-x-0 after:-inset-y-0.5; }
+  .btn-primary   { @apply bg-burgundy text-white hover:bg-burgundy-deep; }
+  .btn-secondary { @apply bg-white border-[1.5px] border-burgundy text-burgundy hover:bg-mist; }
+  .btn-on-dark   { @apply bg-canvas text-burgundy hover:bg-mist; }
+  .btn-soft      { @apply bg-mist text-burgundy hover:bg-line; }
+  .btn-danger    { @apply bg-danger-fg text-white hover:opacity-90; }
+  .icon-btn      { @apply relative inline-flex size-11 shrink-0 items-center justify-center rounded-full transition hover:bg-mist; }
+  .on-dark .icon-btn { @apply hover:bg-burgundy-deep; }
+
+  .card          { @apply bg-surface rounded-card border border-line; }
+  .label         { @apply block mb-2 text-[15px] font-bold text-ink; }
+  .input         { @apply w-full h-13 px-5 rounded-input bg-canvas border border-line text-ink placeholder:text-muted transition focus:border-burgundy focus:ring-3 focus:ring-mist outline-none; }
+  textarea.input { @apply h-auto min-h-28 py-3; }
+  .input-error   { @apply border-danger-fg; }
+  .checkbox      { @apply size-5 shrink-0 appearance-none rounded-full border border-line bg-canvas bg-center bg-no-repeat checked:border-burgundy checked:bg-burgundy; }
+  .checkbox:checked { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='white' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5.5 10.5 3 3 6-6.5'/%3E%3C/svg%3E"); }
+  .chip          { @apply inline-flex items-center gap-2 h-11 px-5 shrink-0 rounded-full bg-white border border-line text-ink text-sm font-bold transition; }
+  .chip-active   { @apply bg-burgundy border-burgundy text-white; }
+  .option        { @apply rounded-input bg-white border border-line px-4 py-3 text-sm font-bold text-ink transition; }
+  .option-selected { @apply bg-mist border-burgundy ring-[0.5px] ring-burgundy; }
+  .badge         { @apply inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold whitespace-nowrap; }
+  .info-banner   { @apply flex items-center gap-3 rounded-input bg-mist border border-line px-5 py-4 text-sm font-bold text-burgundy; }
+
+  .heading       { @apply font-display font-bold text-burgundy tracking-tight leading-[1.15]; }
+  .on-dark .heading { @apply text-white; }
+  .display       { @apply text-4xl leading-[1.1] lg:text-[56px] lg:leading-[1.1]; letter-spacing: -0.01em; }
+  .h1            { @apply text-[28px] lg:text-[40px]; }
+  .h2            { @apply text-2xl leading-[1.15] lg:text-[32px]; }
+  .h3            { @apply text-xl leading-[1.2] lg:text-2xl lg:leading-[1.2]; }
+  .overline-text { @apply text-xs font-bold uppercase tracking-[0.06em] text-burgundy; }
+  .code          { @apply font-mono text-[13px] font-medium; }
+  .link          { @apply font-bold text-burgundy underline underline-offset-4; }
+
+  .container-page { @apply mx-auto w-full max-w-[1200px] px-4 sm:px-6 lg:px-10; }
+  .section        { @apply py-12 lg:py-20; }
+}
+
+[x-cloak] { display: none !important; }
+
+.material-symbols-rounded { user-select: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

@@ -285,10 +285,10 @@ Dicek sebelum membuka PR yang mengubah tampilan.
 | Header kembali di desktop | Hanya di mobile (DG §7.9) |
 | Panel chat bertumpuk dengan pesan | Header chat menempel di atas |
 
-### 7.3 Usulan untuk Design Guideline (belum berlaku)
-Ditemukan saat menghitung kontras. Perlu keputusan Reyhan sebelum 0.5.
+### 7.3 Keputusan atas Design Guideline (disetujui Reyhan)
+Ditemukan saat menghitung kontras. Sudah diterapkan di Design Guideline dan kode 0.5.
 
-| Temuan | Usulan |
+| Temuan | Keputusan |
 |---|---|
 | Fokus keyboard (ring `mist` + border `burgundy`) hampir tak terlihat pada tombol burgundy: kontras `mist` terhadap `canvas` hanya 1.15:1 | Untuk tombol dan tautan, pakai garis luar 2 px `burgundy` berjarak 2 px (`canvas` di latar gelap) |
 | Badge angka sidebar `rose` + teks putih: kontras 3.39:1, di bawah 4.5:1 | Latar `mist` + teks `burgundy` |

@@ -1,31 +1,28 @@
-{{-- Layout sementara halaman login/register; dirapikan di 0.5. --}}
+{{-- Kerangka halaman login, daftar, dan kata sandi. --}}
+@php($heading = trim($__env->yieldContent('title')))
 <!DOCTYPE html>
 <html lang="id">
 <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>@yield('title') · {{ config('app.name') }}</title>
-    <link rel="icon" href="{{ asset('brand/favicon.svg') }}" type="image/svg+xml">
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @include('layouts.partials.head')
 </head>
-<body class="min-h-screen flex items-center justify-center p-4">
-    <main class="w-full max-w-sm">
-        <a href="{{ route('home') }}"><img src="{{ asset('brand/loopie-logo-stacked.svg') }}" alt="Loopie Carry" class="h-24 mx-auto mb-6"></a>
-        <h1 class="text-2xl font-bold mb-4">@yield('title')</h1>
+<body class="flex min-h-dvh flex-col items-center justify-center px-4 py-10">
+    <main class="w-full max-w-md">
+        <a href="{{ route('home') }}" class="mx-auto mb-8 block w-fit"><img src="{{ asset('brand/loopie-logo-stacked.svg') }}" alt="Loopie Carry, ke beranda" width="211" height="106" class="h-24 w-auto"></a>
 
-        @if (session('status'))
-            <p role="status" class="mb-4">{{ session('status') }}</p>
-        @endif
+        <div class="card p-6 sm:p-8">
+            <h1 class="heading h1">{!! $heading !!}</h1>
+            @hasSection('subtitle')
+                <p class="mt-2 text-muted">@yield('subtitle')</p>
+            @endif
 
-        @if ($errors->any())
-            <ul role="alert" class="mb-4 text-red-700">
-                @foreach ($errors->all() as $error)
-                    <li>{{ $error }}</li>
-                @endforeach
-            </ul>
-        @endif
+            @if (session('status'))
+                <p role="status" class="mt-5 rounded-input bg-ready-bg px-5 py-3 text-sm font-bold text-ready-fg">{{ session('status') }}</p>
+            @endif
 
-        @yield('content')
+            <div class="mt-6">@yield('content')</div>
+        </div>
     </main>
+    <x-toast />
+    @livewireScripts
 </body>
 </html>

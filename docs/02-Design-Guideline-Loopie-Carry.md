@@ -333,7 +333,7 @@ Hover primary → `burgundy-deep`. Ikon (jika ada) di kiri teks. Target sentuh m
 │ [Pre-order]     (♡) │  ← badge tipe kiri-atas, tombol wishlist putih bulat kanan-atas
 │     [foto 1:1]      │
 ├─────────────────────┤
-│ Sarung Tumbler      │  ← DM Sans 600, ink, maks 2 baris
+│ Sarung Tumbler      │  ← DM Sans 700, ink, maks 2 baris
 │ Rajut Jinjing       │
 │ Rp55.000            │  ← DM Sans 700, burgundy
 │ [  Lihat Produk  ]  │  ← tombol primary lebar penuh, 40 px
@@ -342,7 +342,7 @@ Hover primary → `burgundy-deep`. Ikon (jika ada) di kiri teks. Target sentuh m
 Latar putih, radius 24 px, border `line`, foto tanpa padding (menempel tepi atas).
 
 ### 7.3 Chip
-- **Filter kategori:** pill putih + border `line`, teks `ink` 600. **Aktif:** latar `burgundy`, teks putih.
+- **Filter kategori:** pill putih + border `line`, teks `ink` 700. **Aktif:** latar `burgundy`, teks putih.
 - **Filter tipe:** pill berwarna sesuai tabel 2.2 (Ready / Pre-order / Custom).
 - **Opsi produk & warna:** pill/kotak putih + border `line`. **Terpilih:** latar `mist` + border 1.5 px `burgundy`.
 - Harga tambahan tampil di dalam chip: `Tali Panjang / Selempang (+Rp5.000)`.
@@ -421,7 +421,7 @@ Desktop: ringkasan di kolom kanan (sticky). Mobile: sticky di bawah layar.
 
 ## 9. Dashboard Admin
 
-- **Sidebar** 320 px desktop, latar `burgundy`, logo reverse + "Admin". Menu: ikon + teks `canvas` 700; **aktif** = latar `burgundy-deep` radius 16 px; badge jumlah (mis. Request Custom) bulat `rose` teks putih.
+- **Sidebar** 320 px desktop, latar `burgundy`, logo reverse + "Admin". Menu: ikon + teks `canvas` 700; **aktif** = latar `burgundy-deep` radius 16 px; badge jumlah (mis. Request Custom) latar `mist` teks `burgundy`.
 - **Topbar:** putih, judul halaman Fraunces 700 (`burgundy`) atau sapaan "Halo, Kak [Nama] 👋", tanggal `muted`, tombol notifikasi bulat `mist`, avatar inisial bulat `burgundy`.
 - **Konten:** latar `canvas`; kartu putih radius 24 px border `line`.
 - **Kartu statistik:** label DM Sans 700 13 px `ink`, angka Fraunces 40 px `burgundy`, keterangan "+18% bulan ini" 700 13 px.
@@ -465,7 +465,7 @@ Desktop: ringkasan di kolom kanan (sticky). Mobile: sticky di bawah layar.
 
 - Kontras teks min 4.5:1 (lihat §2.5); teks putih di `burgundy` ≈ 15:1.
 - Semua foto punya `alt` deskriptif ("Sarung tumbler rajut pink dengan tali selempang burgundy").
-- Fokus keyboard terlihat: ring `mist` 3 px + border `burgundy`.
+- Fokus keyboard terlihat: input memakai ring `mist` 3 px + border `burgundy`; tombol dan tautan memakai garis luar 2 px `burgundy` berjarak 2 px (`canvas` di latar gelap).
 - Status tidak hanya dari warna: badge selalu berteks; opsi terpilih juga berubah border.
 - Target sentuh min 44 × 44 px.
 
@@ -508,7 +508,7 @@ Desktop: ringkasan di kolom kanan (sticky). Mobile: sticky di bawah layar.
   .btn-soft      { @apply inline-flex items-center gap-2 h-10 px-5 rounded-full bg-mist text-burgundy font-bold; }
   .card          { @apply bg-surface rounded-card border border-line; }
   .input         { @apply w-full h-13 px-5 rounded-input bg-canvas border border-line text-ink placeholder:text-muted focus:border-burgundy focus:ring-4 focus:ring-mist outline-none; }
-  .chip          { @apply inline-flex items-center h-10 px-5 rounded-full bg-white border border-line text-ink text-sm font-semibold; }
+  .chip          { @apply inline-flex items-center h-10 px-5 rounded-full bg-white border border-line text-ink text-sm font-bold; }
   .chip-active   { @apply bg-burgundy border-burgundy text-white; }
   .option        { @apply rounded-input bg-white border border-line px-4 py-3 text-sm font-bold text-ink; }
   .option-selected { @apply bg-mist border-[1.5px] border-burgundy; }

@@ -3,4 +3,4 @@
 use Illuminate\Support\Facades\Route;
 
 // Halaman sementara; diganti di F01.
-Route::view('/', 'welcome')->name('home');
+Route::view('/', 'shop.home')->name('home');
