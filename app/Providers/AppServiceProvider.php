@@ -2,7 +2,9 @@
 
 namespace App\Providers;
 
+use App\Http\Middleware\EnsureUserIsAdmin;
 use Illuminate\Support\ServiceProvider;
+use Livewire\Livewire;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -19,6 +21,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        //
+        // Aksi Livewire di halaman admin juga wajib admin, bukan hanya saat halaman dibuka.
+        Livewire::addPersistentMiddleware([EnsureUserIsAdmin::class]);
     }
 }
