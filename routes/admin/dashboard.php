@@ -1,6 +1,6 @@
 <?php
 
+use App\Livewire\Admin\DashboardIndex;
 use Illuminate\Support\Facades\Route;
 
-// Halaman sementara; diganti di F14.
-Route::view('/', 'admin.dashboard')->name('dashboard');
+Route::get('/', DashboardIndex::class)->name('dashboard');
