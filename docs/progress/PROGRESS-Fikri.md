@@ -11,8 +11,8 @@
 |---|---|---|---|---|---|---|
 | F01 | Landing page | Gelombang 1 | Gel. 2 · #6 | 🔀 Merged | `feat/F01-landing-page` | 2026-12-14 |
 | F02 | Katalog | F01 | Gel. 2 · #7 | 🔀 Merged | `feat/F02-katalog` | 2026-12-14 |
-| F03 | Detail produk & pilihan opsi | F02 | Gel. 2 · #8 | ✅ Selesai (siap PR) | `feat/F03-detail-produk` | 2026-12-14 |
-| F04 | Halaman informasi & tombol WA | F03 | Gel. 2 · #9 | ⬜ Belum | — | — |
+| F03 | Detail produk & pilihan opsi | F02 | Gel. 2 · #8 | 🔀 Merged | `feat/F03-detail-produk` | 2026-12-14 |
+| F04 | Halaman informasi & tombol WA | F03 | Gel. 2 · #9 | ✅ Selesai (siap PR) | `feat/F04-halaman-informasi` | 2026-12-14 |
 | F26 | Pratinjau desain custom | Tahap 2 | Gel. 6 | ⬜ Belum | — | — |
 
 ## Peta File Saya
@@ -31,14 +31,69 @@ Daftar kumulatif semua file yang dibuat/diubah Fikri. Satu baris per file; perba
 | `routes/shop/catalog.php` | Route `GET /katalog` (`catalog`) ke `ProductCatalog` | F02 |
 | `tests/Feature/CatalogTest.php` | Feature test untuk filter, pencarian, pengurutan, pagination, dan link dari beranda | F02 |
 | `app/Http/Controllers/Shop/ProductController.php` | Menampilkan detail produk aktif (`/produk/{slug}`, 404 jika nonaktif) | F03 |
-| `app/Livewire/Shop/ProductOptionPicker.php` | Pemilih opsi variasi produk Livewire + hitung harga & DP via `PricingService` | F03 |
+| `app/Livewire/Shop/ProductOptionPicker.php` | Pemilih opsi variasi produk Livewire + hitung harga & DP via `PricingService` | F03, F04 |
 | `resources/views/shop/product.blade.php` | Halaman detail produk 2 kolom (carousel foto 4:5 manual di kiri, picker di kanan) | F03 |
-| `resources/views/shop/partials/product-option-picker.blade.php` | Tampilan pemilih opsi, info estimasi/stok, accordion, modal Panduan Ukuran, dan sticky bar mobile | F03 |
+| `resources/views/shop/partials/product-option-picker.blade.php` | Tampilan pemilih opsi, info estimasi/stok, accordion, modal Panduan Ukuran, dan sticky bar mobile | F03, F04 |
 | `routes/shop/product.php` | Route `GET /produk/{slug}` (`product.show`) ke `ProductController` | F03 |
 | `tests/Feature/ProductDetailTest.php` | Feature test untuk detail produk, harga real-time `PricingService`, wajib pilih opsi, dan proteksi opsi | F03 |
+| `resources/views/components/wa-button.blade.php` | Komponen `<x-wa-button>` pembuat tautan `wa.me` dengan pesan otomatis | F04 |
+| `app/Http/Controllers/Shop/PageController.php` | Mengambil nilai aturan dari `settings` untuk FAQ/Tentang dan foto `GalleryItem` untuk Galeri | F04 |
+| `resources/views/shop/pages/faq.blade.php` | Halaman `/faq-kebijakan` dengan accordion aturan pre-order, pembayaran, pengiriman, dan perawatan | F04 |
+| `resources/views/shop/pages/gallery.blade.php` | Halaman `/galeri` menampilkan grid foto karya rajutan | F04 |
+| `resources/views/shop/pages/about.blade.php` | Halaman `/tentang` berisi cerita brand Loopie Carry | F04 |
+| `routes/shop/pages.php` | Route `/faq-kebijakan` (`faq`), `/galeri` (`gallery`), dan `/tentang` (`about`) | F04 |
+| `resources/views/layouts/shop.blade.php` | Kerangka halaman toko (dipelihara Fikri): memasang `<x-wa-button>` di footer | F04 |
+| `tests/Feature/InfoPagesTest.php` | Feature test untuk FAQ dinamis, galeri, tentang kami, dan komponen `<x-wa-button>` | F04 |
 
 ## Log Fitur
 Entri terbaru di paling atas.
+
+### F04 — Halaman Informasi & Tombol WhatsApp · ✅ Selesai (siap PR) · 2026-12-14
+**Branch:** `feat/F04-halaman-informasi`
+**Ringkasan:** Pembeli kini bisa membaca aturan pre-order, pembayaran, pengiriman, dan perawatan rajutan di `/faq-kebijakan` dengan angka yang otomatis mengikuti pengaturan admin, melihat kumpulan hasil karya di `/galeri`, mengenal brand Loopie Carry di `/tentang`, serta menghubungi admin lewat komponen tombol `<x-wa-button>` yang menyertakan pesan otomatis (termasuk nama produk & opsi terpilih di detail produk, serta di footer).
+
+**File dibuat**
+| File | Fungsi |
+|---|---|
+| `resources/views/components/wa-button.blade.php` | Komponen Blade `<x-wa-button>` yang membuat link `https://wa.me/{nomor}?text=...` dari `setting('admin_whatsapp')` |
+| `app/Http/Controllers/Shop/PageController.php` | Menyiapkan data `settings` untuk `/faq-kebijakan` dan `/tentang`, serta `GalleryItem` untuk `/galeri` |
+| `resources/views/shop/pages/faq.blade.php` | Halaman `/faq-kebijakan` dengan banner ringkasan dan accordion aturan toko |
+| `resources/views/shop/pages/gallery.blade.php` | Halaman `/galeri` dengan grid foto karya dan tautan ke produk terkait |
+| `resources/views/shop/pages/about.blade.php` | Halaman `/tentang` dengan cerita brand *Handmade, Unique, Made for You.* |
+| `routes/shop/pages.php` | Mendaftarkan route `faq`, `gallery`, dan `about` sesuai `config/shop-menu.php` |
+| `tests/Feature/InfoPagesTest.php` | 5 skenario uji otomatis untuk FAQ dinamis dari `settings`, galeri, tentang kami, `<x-wa-button>`, dan pemasangannya di footer & detail produk |
+
+**File diubah**
+| File | Perubahan | Milik |
+|---|---|---|
+| `app/Livewire/Shop/ProductOptionPicker.php` | Menambahkan computed `selectedOptionLabels` untuk dikirim ke `<x-wa-button>` | sendiri |
+| `resources/views/shop/partials/product-option-picker.blade.php` | Memakai komponen `<x-wa-button>` pada bar aksi desktop dan sticky bar mobile | sendiri |
+| `resources/views/layouts/shop.blade.php` | Memasang `<x-wa-button>` serta tautan Instagram & TikTok pada kolom Hubungi Kami di footer | dibuat Reyhan (0.5), dipelihara Fikri |
+
+**Route baru:** `GET /faq-kebijakan` → `faq`, `GET /galeri` → `gallery`, `GET /tentang` → `about`
+**Database:** tidak ada
+**Variabel .env baru:** tidak ada
+**Paket baru:** tidak ada
+
+**Cara menguji**
+1. Jalankan `php artisan serve`, lalu buka `/faq-kebijakan`, `/galeri`, dan `/tentang`.
+2. Ubah nilai `dp_percent` di Pengaturan Admin (`/admin/settings`) dan muat ulang `/faq-kebijakan` untuk memastikan teks DP ikut berubah.
+3. Buka detail produk (`/produk/sarung-tumbler-rajut-jinjing`), pilih opsi warna & ukuran, lalu periksa link **Tanya via WA** (serta tombol WA di footer).
+4. Jalankan `php artisan test --filter=InfoPagesTest` dan `php artisan test`.
+
+**Checklist "Selesai jika"** (dari docs/03)
+- [x] Mengubah `dp_percent` di database langsung mengubah teks FAQ (`InfoPagesTest` lulus)
+- [x] Tombol WA membuka chat dengan pesan yang benar (`InfoPagesTest` untuk `<x-wa-button>`, detail produk, dan footer lulus)
+
+**Dampak ke anggota lain:**
+- **Shalwa (F12/F13) & Velisa (F21):** komponen `<x-wa-button>` dapat langsung dipakai ulang untuk tombol bantuan/eskalasi WhatsApp (`<x-wa-button message="..." />`).
+- **Semua halaman toko:** menu footer & navigasi ke `faq`, `gallery`, dan `about` kini aktif sepenuhnya.
+
+**Catatan & TODO:**
+- Teks cerita brand di `/tentang` bersifat ringkas dan dapat dilengkapi kembali setelah profil mitra di `docs/data-mitra.md` diisi final.
+- Pemeriksaan visual langsung di Chrome pada 360 px dan desktop disarankan dicek cepat lewat `php artisan serve` sebelum merge PR.
+
+**Pesan commit:** `feat(F04): buat halaman informasi (FAQ, galeri, tentang) dan komponen tombol WA`
 
 ### F03 — Detail Produk & Pilihan Opsi · ✅ Selesai (siap PR) · 2026-12-14
 **Branch:** `feat/F03-detail-produk`

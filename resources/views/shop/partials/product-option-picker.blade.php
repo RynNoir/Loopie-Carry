@@ -165,9 +165,7 @@
             <x-icon name="favorite" :size="22" />
         </button>
 
-        <x-button variant="secondary" :href="$this->whatsappUrl" target="_blank" rel="noopener">
-            Tanya via WA
-        </x-button>
+        <x-wa-button :product="$product->name" :options="$this->selectedOptionLabels" />
 
         @if ($product->type === \App\Enums\ProductType::Custom)
             <x-button :href="$customUrl" class="flex-1">
@@ -192,9 +190,7 @@
                 <x-icon name="favorite" :size="20" />
             </button>
 
-            <x-button variant="secondary" :href="$this->whatsappUrl" target="_blank" rel="noopener" class="px-4 text-xs sm:text-sm">
-                Tanya via WA
-            </x-button>
+            <x-wa-button :product="$product->name" :options="$this->selectedOptionLabels" class="px-4 text-xs sm:text-sm" />
 
             @if ($product->type === \App\Enums\ProductType::Custom)
                 <x-button :href="$customUrl" class="flex-1 px-4 text-xs sm:text-sm">
