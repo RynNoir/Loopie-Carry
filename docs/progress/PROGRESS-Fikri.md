@@ -9,8 +9,8 @@
 ## Ringkasan Fitur
 | Fitur | Judul | Butuh | Gelombang · Antrean | Status | Branch | Tanggal |
 |---|---|---|---|---|---|---|
-| F01 | Landing page | Gelombang 1 | Gel. 2 · #6 | ✅ Selesai (siap PR) | `feat/F01-landing-page` | 2026-12-14 |
-| F02 | Katalog | F01 | Gel. 2 · #7 | ⬜ Belum | — | — |
+| F01 | Landing page | Gelombang 1 | Gel. 2 · #6 | 🔀 Merged | `feat/F01-landing-page` | 2026-12-14 |
+| F02 | Katalog | F01 | Gel. 2 · #7 | ✅ Selesai (siap PR) | `feat/F02-katalog` | 2026-12-14 |
 | F03 | Detail produk & pilihan opsi | F02 | Gel. 2 · #8 | ⬜ Belum | — | — |
 | F04 | Halaman informasi & tombol WA | F03 | Gel. 2 · #9 | ⬜ Belum | — | — |
 | F26 | Pratinjau desain custom | Tahap 2 | Gel. 6 | ⬜ Belum | — | — |
@@ -24,10 +24,57 @@ Daftar kumulatif semua file yang dibuat/diubah Fikri. Satu baris per file; perba
 | `routes/shop/home.php` | Menghubungkan route beranda (`GET /` → `home`) ke `HomeController` | F01 |
 | `resources/views/components/product-card.blade.php` | Komponen kartu produk bersama (rasio 1:1, badge tipe, tombol wishlist nonaktif, harga, tombol Lihat Produk) | F01 |
 | `resources/views/shop/home.blade.php` | Tampilan halaman beranda 8 section sesuai Design Guideline & `design-system.md` | F01 |
-| `tests/Feature/LandingPageTest.php` | Feature test untuk halaman beranda (data DB, section galeri kondisional, `dp_percent`, route opsional) | F01 |
+| `tests/Feature/LandingPageTest.php` | Feature test untuk halaman beranda (data DB, section galeri kondisional, `dp_percent`, route opsional) | F01, F02 |
+| `app/Livewire/Shop/ProductCatalog.php` | Komponen Livewire katalog: pencarian, filter kategori & tipe via URL, urutkan, dan pagination | F02 |
+| `resources/views/shop/catalog.blade.php` | Tampilan halaman `/katalog` dengan chip kategori, pill tipe, dropdown urutkan, dan grid produk | F02 |
+| `resources/views/shop/partials/pagination.blade.php` | Tampilan navigasi halaman (pagination) Livewire untuk halaman toko | F02 |
+| `routes/shop/catalog.php` | Route `GET /katalog` (`catalog`) ke `ProductCatalog` | F02 |
+| `tests/Feature/CatalogTest.php` | Feature test untuk filter, pencarian, pengurutan, pagination, dan link dari beranda | F02 |
 
 ## Log Fitur
 Entri terbaru di paling atas.
+
+### F02 — Katalog · ✅ Selesai (siap PR) · 2026-12-14
+**Branch:** `feat/F02-katalog`
+**Ringkasan:** Pembeli sekarang bisa membuka halaman `/katalog` untuk menjelajahi semua produk aktif dari database, mencari berdasarkan nama/deskripsi, menyaring per kategori dan tipe (`Ready`, `Pre-order`, `Custom`) dengan parameter URL (`?q=...&kategori=...&tipe=...&urutkan=...`), mengurutkan (terbaru, termurah, terlaris), dan berpindah halaman dengan pagination.
+
+**File dibuat**
+| File | Fungsi |
+|---|---|
+| `app/Livewire/Shop/ProductCatalog.php` | Mengelola state filter URL, pencarian, pengurutan (`terbaru`, `termurah`, `terlaris`), serta pagination 12 produk per halaman |
+| `resources/views/shop/catalog.blade.php` | Tampilan `/katalog`: kolom cari, chip kategori scroll horizontal di mobile, filter tipe berwarna, dropdown urutkan, grid 2/3/4 kolom memakai `<x-product-card>`, dan empty state |
+| `resources/views/shop/partials/pagination.blade.php` | Partial pagination Livewire bertema Loopie Carry (`Sebelumnya` / `Berikutnya`) |
+| `routes/shop/catalog.php` | Mendaftarkan `GET /katalog` dengan nama route `catalog` |
+| `tests/Feature/CatalogTest.php` | 6 test otomatis untuk produk aktif/draf, filter kategori & tipe (URL & Livewire), pencarian & reset, urutkan, pagination, dan link beranda → katalog |
+
+**File diubah**
+| File | Perubahan | Milik |
+|---|---|---|
+| `tests/Feature/LandingPageTest.php` | Menyesuaikan `test_tautan_route_opsional_aktif_bila_route_sudah_ada` agar tidak bentrok dengan route `catalog` yang kini sudah terdaftar | sendiri |
+
+**Route baru:** `GET /katalog` → `catalog`
+**Database:** tidak ada
+**Variabel .env baru:** tidak ada
+**Paket baru:** tidak ada
+
+**Cara menguji**
+1. Pastikan database sudah di-seed (`php artisan migrate:fresh --seed`) dan aset Vite sudah dibangun (`npm run build` atau `npm run dev`).
+2. Jalankan `php artisan serve`, buka `http://localhost:8000/katalog`, lalu coba cari produk, klik chip kategori/tipe, ganti urutan, dan perhatikan parameter URL serta pagination.
+3. Jalankan `php artisan test --filter=CatalogTest` dan `php artisan test`.
+
+**Checklist "Selesai jika"** (dari docs/03)
+- [x] Filter, search, urutkan, dan pagination bekerja (`CatalogTest` dan cek live `GET /katalog?kategori=tas&tipe=preorder`)
+- [x] Beranda menampilkan data dari DB (`LandingPageTest` dan `GET /`)
+
+**Dampak ke anggota lain:**
+- **Semua halaman toko:** menu "Katalog", tombol pencarian di header, dan seluruh tautan kategori di beranda kini otomatis mengarah ke `/katalog`.
+- **Fikri (F03 Detail Produk):** tombol "Lihat Produk" pada `<x-product-card>` siap diarahkan otomatis begitu route `product.show` dibuat di F03.
+
+**Catatan & TODO:**
+- Input pencarian memakai `type="text"` (`inputmode="search"`, `enterkeyhint="search"`) agar tidak memunculkan tombol clear bawaan browser ganda di sebelah tombol `×` kustom.
+- Pemeriksaan visual langsung di Chrome (360 px dan desktop) belum dijalankan dari sisi agent karena remote debugging Chrome lokal belum aktif; disarankan dicek cepat lewat `php artisan serve` sebelum merge PR.
+
+**Pesan commit:** `feat(F02): buat halaman katalog dengan filter, cari, urutkan, dan pagination`
 
 ### F01 — Landing Page (Beranda) · ✅ Selesai (siap PR) · 2026-12-14
 **Branch:** `feat/F01-landing-page`
