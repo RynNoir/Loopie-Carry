@@ -54,6 +54,21 @@ class ProductOptionPicker extends Component
         return app(PricingService::class)->downPayment($this->totalPrice);
     }
 
+    /** @return list<string> */
+    #[Computed]
+    public function selectedOptionLabels(): array
+    {
+        return $this->product->options
+            ->map(function ($option): ?string {
+                $valueId = $this->selectedOptions[$option->id] ?? null;
+
+                return $valueId ? $option->values->firstWhere('id', (int) $valueId)?->value : null;
+            })
+            ->filter()
+            ->values()
+            ->all();
+    }
+
     #[Computed]
     public function whatsappUrl(): string
     {
@@ -63,16 +78,7 @@ class ProductOptionPicker extends Component
             return '#';
         }
 
-        $selectedLabels = $this->product->options
-            ->map(function ($option): ?string {
-                $valueId = $this->selectedOptions[$option->id] ?? null;
-
-                return $valueId ? $option->values->firstWhere('id', (int) $valueId)?->value : null;
-            })
-            ->filter()
-            ->values()
-            ->all();
-
+        $selectedLabels = $this->selectedOptionLabels;
         $optionText = $selectedLabels !== [] ? ' ('.implode(' · ', $selectedLabels).')' : '';
         $message = "Halo Loopie Carry, saya mau tanya {$this->product->name}{$optionText}.";
 
