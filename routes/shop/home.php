@@ -1,6 +1,6 @@
 <?php
 
+use App\Http\Controllers\Shop\HomeController;
 use Illuminate\Support\Facades\Route;
 
-// Halaman sementara; diganti di F01.
-Route::view('/', 'shop.home')->name('home');
+Route::get('/', HomeController::class)->name('home');
