@@ -10,8 +10,8 @@
 | Fitur | Judul | Butuh | Gelombang · Antrean | Status | Branch | Tanggal |
 |---|---|---|---|---|---|---|
 | F01 | Landing page | Gelombang 1 | Gel. 2 · #6 | 🔀 Merged | `feat/F01-landing-page` | 2026-12-14 |
-| F02 | Katalog | F01 | Gel. 2 · #7 | ✅ Selesai (siap PR) | `feat/F02-katalog` | 2026-12-14 |
-| F03 | Detail produk & pilihan opsi | F02 | Gel. 2 · #8 | ⬜ Belum | — | — |
+| F02 | Katalog | F01 | Gel. 2 · #7 | 🔀 Merged | `feat/F02-katalog` | 2026-12-14 |
+| F03 | Detail produk & pilihan opsi | F02 | Gel. 2 · #8 | ✅ Selesai (siap PR) | `feat/F03-detail-produk` | 2026-12-14 |
 | F04 | Halaman informasi & tombol WA | F03 | Gel. 2 · #9 | ⬜ Belum | — | — |
 | F26 | Pratinjau desain custom | Tahap 2 | Gel. 6 | ⬜ Belum | — | — |
 
@@ -30,9 +30,56 @@ Daftar kumulatif semua file yang dibuat/diubah Fikri. Satu baris per file; perba
 | `resources/views/shop/partials/pagination.blade.php` | Tampilan navigasi halaman (pagination) Livewire untuk halaman toko | F02 |
 | `routes/shop/catalog.php` | Route `GET /katalog` (`catalog`) ke `ProductCatalog` | F02 |
 | `tests/Feature/CatalogTest.php` | Feature test untuk filter, pencarian, pengurutan, pagination, dan link dari beranda | F02 |
+| `app/Http/Controllers/Shop/ProductController.php` | Menampilkan detail produk aktif (`/produk/{slug}`, 404 jika nonaktif) | F03 |
+| `app/Livewire/Shop/ProductOptionPicker.php` | Pemilih opsi variasi produk Livewire + hitung harga & DP via `PricingService` | F03 |
+| `resources/views/shop/product.blade.php` | Halaman detail produk 2 kolom (carousel foto 4:5 manual di kiri, picker di kanan) | F03 |
+| `resources/views/shop/partials/product-option-picker.blade.php` | Tampilan pemilih opsi, info estimasi/stok, accordion, modal Panduan Ukuran, dan sticky bar mobile | F03 |
+| `routes/shop/product.php` | Route `GET /produk/{slug}` (`product.show`) ke `ProductController` | F03 |
+| `tests/Feature/ProductDetailTest.php` | Feature test untuk detail produk, harga real-time `PricingService`, wajib pilih opsi, dan proteksi opsi | F03 |
 
 ## Log Fitur
 Entri terbaru di paling atas.
+
+### F03 — Detail Produk & Pilihan Opsi · ✅ Selesai (siap PR) · 2026-12-14
+**Branch:** `feat/F03-detail-produk`
+**Ringkasan:** Pembeli sekarang bisa membuka halaman `/produk/{slug}` untuk melihat galeri foto produk, estimasi pengerjaan dan nominal DP (atau stok untuk *ready stock*), memilih varian warna dan ukuran dengan total harga yang langsung terhitung di server lewat `PricingService`, membaca deskripsi/perawatan/panduan ukuran, menghubungi admin via WhatsApp dengan detail opsi terpilih, atau mengajukan custom.
+
+**File dibuat**
+| File | Fungsi |
+|---|---|
+| `app/Http/Controllers/Shop/ProductController.php` | Mengambil produk aktif berdasarkan `slug` beserta kategori, foto, dan opsi variasinya (mengembalikan 404 jika nonaktif) |
+| `app/Livewire/Shop/ProductOptionPicker.php` | Mengelola pilihan opsi produk, menghitung total harga & DP di server via `PricingService`, menyusun link WA otomatis, dan mewajibkan semua grup opsi terpilih sebelum tambah ke keranjang |
+| `resources/views/shop/product.blade.php` | Tampilan detail produk (`/produk/{slug}`) dengan carousel foto 4:5 manual (sticky di desktop) dan header kembali di mobile |
+| `resources/views/shop/partials/product-option-picker.blade.php` | Tampilan pemilih opsi (warna dengan swatch + nama, chip harga tambahan), accordion Deskripsi/Perawatan/Ulasan, modal Panduan Ukuran, serta sticky bar aksi mobile |
+| `routes/shop/product.php` | Mendaftarkan `GET /produk/{slug}` dengan nama route `product.show` |
+| `tests/Feature/ProductDetailTest.php` | 7 skenario uji otomatis: 404 produk nonaktif, tampilan `ready`/`preorder`/`custom`, kalkulasi harga real-time sesuai `PricingService`, wajib pilih semua opsi, penolakan opsi produk lain, dan tautan dari Beranda/Katalog |
+
+**File diubah:** tidak ada
+
+**Route baru:** `GET /produk/{slug}` → `product.show`
+**Database:** tidak ada
+**Variabel .env baru:** tidak ada
+**Paket baru:** tidak ada
+
+**Cara menguji**
+1. Pastikan database sudah di-seed (`php artisan migrate:fresh --seed`) dan aset Vite sudah dibangun (`npm run build` atau `npm run dev`).
+2. Jalankan `php artisan serve`, buka `/katalog`, lalu klik **Lihat Produk** pada produk *Sarung Tumbler Rajut Jinjing* (`/produk/sarung-tumbler-rajut-jinjing`).
+3. Pilih warna, ukuran (`750ml` / `1L`), dan model jinjingan; pastikan harga total dan nominal DP langsung berubah. Coba klik **Tambah ke Keranjang** sebelum semua opsi dipilih untuk memastikan muncul peringatan.
+4. Jalankan `php artisan test --filter=ProductDetailTest` dan `php artisan test`.
+
+**Checklist "Selesai jika"** (dari docs/03)
+- [x] Mengganti opsi langsung mengubah total sesuai `PricingService` (`ProductDetailTest` lulus)
+- [x] Semua grup opsi wajib dipilih sebelum tambah ke keranjang (`ProductDetailTest` lulus)
+
+**Dampak ke anggota lain:**
+- **Shalwa (F07 Keranjang):** `ProductOptionPicker::addToCart()` sudah memvalidasi kelengkapan opsi lewat `PricingService::isComplete()` dan men-dispatch event `cart-item-validated` (`productId`, `selectedOptions`) sehingga siap disambungkan ke penyimpanan keranjang di session pada F07.
+- **Fikri (F04 Halaman Informasi & Tombol WA):** tombol WA di detail produk dapat direfaktor menggunakan komponen `<x-wa-button>` saat komponen tersebut dibuat di F04.
+
+**Catatan & TODO:**
+- Fitur wishlist (`♡`) dan bagian Ulasan masih nonaktif/placeholder sampai fitur Ulasan & Wishlist (F19) dibuat.
+- Pemeriksaan visual langsung di Chrome (360 px dan desktop) disarankan dicek cepat lewat `php artisan serve` sebelum merge PR.
+
+**Pesan commit:** `feat(F03): buat halaman detail produk dan pilihan opsi real-time`
 
 ### F02 — Katalog · ✅ Selesai (siap PR) · 2026-12-14
 **Branch:** `feat/F02-katalog`
