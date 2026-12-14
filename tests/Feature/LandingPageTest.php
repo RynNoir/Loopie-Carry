@@ -103,14 +103,20 @@ class LandingPageTest extends TestCase
     public function test_tautan_route_opsional_aktif_bila_route_sudah_ada(): void
     {
         $category = Category::factory()->create(['slug' => 'tas', 'name' => 'Tas', 'icon' => 'kategori-tas']);
-        $product = Product::factory()->create(['category_id' => $category->id, 'slug' => 'mini-bag', 'is_featured' => true]);
+        Product::factory()->create(['category_id' => $category->id, 'slug' => 'mini-bag', 'is_featured' => true]);
 
-        Route::get('/katalog-uji', fn () => 'ok')->name('catalog');
-        Route::get('/produk-uji/{slug}', fn () => 'ok')->name('product.show');
+        if (! Route::has('catalog')) {
+            Route::get('/katalog-uji', fn () => 'ok')->name('catalog');
+        }
+
+        if (! Route::has('product.show')) {
+            Route::get('/produk-uji/{slug}', fn () => 'ok')->name('product.show');
+        }
+
         Route::getRoutes()->refreshNameLookups();
 
         $this->get('/')->assertOk()
-            ->assertSee('/katalog-uji?kategori=tas')
-            ->assertSee('/produk-uji/mini-bag');
+            ->assertSee(route('catalog', ['kategori' => 'tas']))
+            ->assertSee(route('product.show', 'mini-bag'));
     }
 }
