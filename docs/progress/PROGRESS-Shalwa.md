@@ -9,8 +9,8 @@
 ## Ringkasan Fitur
 | Fitur | Judul | Butuh | Gelombang · Antrean | Status | Branch | Tanggal |
 |---|---|---|---|---|---|---|
-| F08 | Cek ongkir (RajaOngkir) | Gelombang 1 | Gel. 2 · #4 | ✅ Selesai (siap PR) | `feat/F08-cek-ongkir` | 2026-12-11 |
-| F07 | Keranjang | F03 | Gel. 3 · #11 | ⬜ Belum | — | — |
+| F08 | Cek ongkir (RajaOngkir) | Gelombang 1 | Gel. 2 · #4 | 🔀 Merged | `feat/F08-cek-ongkir` | 2026-12-11 |
+| F07 | Keranjang | F03 | Gel. 3 · #11 | ✅ Selesai (siap PR) | `feat/F07-keranjang` | 2026-12-15 |
 | F09 | Checkout & pembuatan pesanan | F07, F08 | Gel. 3 · #13 | ⬜ Belum | — | — |
 | F12 | Request custom & penawaran | F09, F11 | Gel. 3 · #15 | ⬜ Belum | — | — |
 | F13 | Lacak pesanan (tamu) | F10, F11 | Gel. 3 · #16 | ⬜ Belum | — | — |
@@ -28,9 +28,63 @@ Daftar kumulatif semua file yang dibuat/diubah Shalwa. Satu baris per file; perb
 | `routes/shop/shipping.php` | Route `GET /ongkir/tujuan` dan `POST /ongkir/cek` dengan rate limit | F08 |
 | `config/rajaongkir.php` | Konfigurasi API RajaOngkir Komerce, timeout 10 detik, cache 6 jam, dan `RAJAONGKIR_FAKE` | F08 |
 | `tests/Feature/ShippingServiceTest.php` | Test otomatis `ShippingService` dan endpoint ongkir (pakai `Http::fake()`) | F08 |
+| `app/Services/CartService.php` | Pengelola keranjang session (kunci unik produk+opsi, validasi stok, hitung ulang harga/DP via `PricingService`, deteksi & pisah tipe checkout) | F07 |
+| `app/Livewire/Shop/Cart.php` | Komponen Livewire `/keranjang` (ubah qty, hapus item, aksi "Checkout yang ini dulu") | F07 |
+| `resources/views/shop/cart.blade.php` | Tampilan halaman keranjang (info DP, peringatan campur Ready & Pre-order, ringkasan kanan sticky, bar mobile, empty state) | F07 |
+| `resources/views/shop/partials/cart-item-card.blade.php` | Kartu item keranjang dengan stepper qty dan tombol hapus | F07 |
+| `resources/views/shop/cart-badge.blade.php` | Badge jumlah item keranjang di header (otomatis ter-update lewat event `cart-updated`) | F07 |
+| `routes/shop/cart.php` | Route `GET /keranjang` → `cart` | F07 |
+| `app/Livewire/Shop/ProductOptionPicker.php` | Menyambungkan `addToCart()` ke `CartService::add()` dan event `cart-updated` (commit terpisah, milik Fikri) | F07 |
+| `tests/Feature/CartTest.php` | 7 skenario test otomatis keranjang belanja | F07 |
 
 ## Log Fitur
 Entri terbaru di paling atas.
+
+### F07 — Keranjang · ✅ Selesai (siap PR) · 2026-12-15
+**Branch:** `feat/F07-keranjang`
+**Ringkasan:** Pembeli sekarang bisa menambahkan produk dari halaman detail produk ke keranjang session, melihat jumlah item pada ikon keranjang di header, mengubah jumlah atau menghapus item di `/keranjang`, dan mendapatkan harga serta DP yang selalu dihitung ulang di server lewat `PricingService`. Jika item *Ready Stock* dan *Pre-order* berada di keranjang secara bersamaan, sistem menampilkan peringatan dan memisahkannya dengan tombol **"Checkout yang ini dulu"** agar tidak tercampur dalam satu checkout.
+
+**File dibuat**
+| File | Fungsi |
+|---|---|
+| `app/Services/CartService.php` | Menyimpan item unik per `product_id + selected_options` di session, memvalidasi produk aktif & stok *ready stock*, menghitung ulang harga/DP lewat `PricingService`, serta menyimpan tipe terpilih untuk checkout |
+| `app/Livewire/Shop/Cart.php` | Mengelola aksi keranjang (`increment`, `decrement`, `updateQty`, `remove`, dan `checkout`) di `/keranjang` |
+| `resources/views/shop/cart.blade.php` | Tampilan `/keranjang` (banner DP dinamis, peringatan & pemisahan tipe campur, ringkasan pesanan, sticky bar mobile, empty state) |
+| `resources/views/shop/partials/cart-item-card.blade.php` | Tampilan kartu tiap item di keranjang (foto, nama, opsi, label tipe, harga, stepper qty, hapus) |
+| `resources/views/shop/cart-badge.blade.php` | Badge jumlah keranjang tunggal di header (`layouts/shop.blade.php`) yang ikut ter-update via event `cart-updated` |
+| `routes/shop/cart.php` | Mendaftarkan `GET /keranjang` → `cart` |
+| `tests/Feature/CartTest.php` | 7 feature test: empty state, tambah dari `ProductOptionPicker`, kunci opsi unik, stok ready, hitung ulang server meski session dimanipulasi, larangan campur Ready & Pre-order, dan penolakan produk custom/nonaktif |
+
+**File diubah**
+| File | Perubahan | Milik |
+|---|---|---|
+| `app/Livewire/Shop/ProductOptionPicker.php` | Menyambungkan `addToCart()` ke `CartService::add()`, memperbarui toast menjadi `"Yay, masuk keranjang!"`, dan men-dispatch `cart-updated` (disarankan commit terpisah dan konfirmasi ke Fikri) | Fikri |
+
+**Route baru:** `GET /keranjang` → `cart`
+**Database:** tidak ada
+**Variabel .env baru:** tidak ada
+**Paket baru:** tidak ada
+
+**Cara menguji**
+1. Pastikan `.env` sudah ada (`Copy-Item .env.example .env`, `php artisan key:generate`), database sudah di-migrate & seed (`php artisan migrate:fresh --seed`), serta `npm install && npm run build`.
+2. Jalankan `php artisan test --filter=CartTest` (7 test lulus) dan `php artisan test` (120 test lulus).
+3. Jalankan `php artisan serve`, buka `/produk/sarung-tumbler-rajut-jinjing`, pilih semua opsi, klik **Tambah ke Keranjang**, lalu cek angka badge header dan buka `/keranjang` di lebar 360 px serta desktop.
+4. Uji juga menambah 1 produk *Ready Stock* dan 1 produk *Pre-order* ke keranjang untuk memastikan muncul peringatan dan tombol **"Checkout yang ini dulu"**.
+
+**Checklist "Selesai jika"** (dari docs/03)
+- [x] Semua aksi keranjang berjalan: tambah dari detail produk, ubah qty, hapus, validasi stok ready stock, larangan campur ready & pre-order + tombol "Checkout yang ini dulu", info DP pre-order, badge header, dan empty state (`CartTest` 7/7 lulus; total 120 test lulus)
+- [x] Mengubah harga lewat inspect element / memanipulasi data harga di session tidak berpengaruh karena harga & DP selalu dihitung ulang di server via `PricingService` (`CartTest::test_harga_selalu_dihitung_ulang_di_server_tidak_terpengaruh_manipulasi` lulus)
+- [ ] Pemeriksaan visual langsung di browser (360 px dan desktop) belum dijalankan di mesin ini karena `node_modules/` dan `.env` belum terpasang; disarankan cek cepat lewat `npm run build` + `php artisan serve` sebelum merge PR
+
+**Dampak ke anggota lain:**
+- **Shalwa (F09 Checkout & F16 Akun Pelanggan):** gunakan `CartService::itemsForCheckout()`, `CartService::summary()`, dan `CartService::clear($type)` saat membuat pesanan di F09 serta menggabungkan keranjang saat login di F16.
+- **Fikri:** `app/Livewire/Shop/ProductOptionPicker.php` disambungkan minimal pada `addToCart()` ke `CartService` (commit terpisah untuk konfirmasi).
+
+**Catatan & TODO:**
+- Masalah sertifikat Git lokal (`schannel: SEC_E_UNTRUSTED_ROOT`) pada repo ini sudah diperbaiki dengan mengatur `git config http.sslBackend openssl` di `.git/config`.
+- Tombol **Checkout** di F07 memanggil `route('checkout')` otomatis bila sudah tersedia; sebelum F09 di-merge, tombol menampilkan pesan informatif bahwa halaman checkout akan hadir di tahap berikutnya sambil menyimpan `cart.checkout_type`.
+
+**Pesan commit:** `feat(F07): keranjang belanja dengan validasi stok dan hitung ulang harga server`
 
 ### F08 — Cek ongkir (RajaOngkir) · ✅ Selesai (siap PR) · 2026-12-11
 **Branch:** `feat/F08-cek-ongkir`
