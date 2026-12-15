@@ -4,6 +4,7 @@ namespace App\Livewire\Shop;
 
 use App\Enums\ProductType;
 use App\Models\Product;
+use App\Services\CartService;
 use App\Services\PricingService;
 use Illuminate\Contracts\View\View;
 use InvalidArgumentException;
@@ -85,7 +86,7 @@ class ProductOptionPicker extends Component
         return 'https://wa.me/'.$phone.'?text='.rawurlencode($message);
     }
 
-    public function addToCart(PricingService $pricing): void
+    public function addToCart(PricingService $pricing, CartService $cart): void
     {
         if ($this->product->type === ProductType::Custom) {
             return;
@@ -114,9 +115,17 @@ class ProductOptionPicker extends Component
         $this->missingOptionId = null;
         $this->validationHint = '';
 
-        // Keranjang penuh disambungkan pada F07 (Shalwa).
+        try {
+            $cart->add($this->product, $this->selectedOptions);
+        } catch (InvalidArgumentException $e) {
+            $this->dispatch('toast', message: $e->getMessage(), type: 'error');
+
+            return;
+        }
+
         $this->dispatch('cart-item-validated', productId: $this->product->id, selectedOptions: $this->selectedOptions);
-        $this->dispatch('toast', message: 'Pilihan lengkap! Fitur keranjang segera hadir di tahap berikutnya.');
+        $this->dispatch('cart-updated', count: $cart->totalQty());
+        $this->dispatch('toast', message: 'Yay, masuk keranjang!');
     }
 
     public function render(): View
