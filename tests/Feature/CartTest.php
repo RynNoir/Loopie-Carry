@@ -194,7 +194,7 @@ class CartTest extends TestCase
             ->call('checkout', null)
             ->assertDispatched('toast', message: 'Produk Ready Stock dan Pre-order tidak bisa digabung dalam satu checkout.', type: 'error')
             ->call('checkout', 'preorder')
-            ->assertDispatched('toast', message: 'Siap checkout Pre-order! Halaman checkout akan hadir di tahap berikutnya.');
+            ->assertRedirect(route('checkout'));
 
         $this->assertSame(ProductType::Preorder, $cart->selectedCheckoutType());
         $this->assertCount(1, $cart->itemsForCheckout());

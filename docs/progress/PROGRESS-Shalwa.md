@@ -10,8 +10,8 @@
 | Fitur | Judul | Butuh | Gelombang · Antrean | Status | Branch | Tanggal |
 |---|---|---|---|---|---|---|
 | F08 | Cek ongkir (RajaOngkir) | Gelombang 1 | Gel. 2 · #4 | 🔀 Merged | `feat/F08-cek-ongkir` | 2026-12-11 |
-| F07 | Keranjang | F03 | Gel. 3 · #11 | ✅ Selesai (siap PR) | `feat/F07-keranjang` | 2026-12-15 |
-| F09 | Checkout & pembuatan pesanan | F07, F08 | Gel. 3 · #13 | ⬜ Belum | — | — |
+| F07 | Keranjang | F03 | Gel. 3 · #11 | 🔀 Merged | `feat/F07-keranjang` | 2026-12-15 |
+| F09 | Checkout & pembuatan pesanan | F07, F08 | Gel. 3 · #13 | ✅ Selesai (siap PR) | `feat/F09-checkout-dan-pembuatan-pesanan` | 2026-12-15 |
 | F12 | Request custom & penawaran | F09, F11 | Gel. 3 · #15 | ⬜ Belum | — | — |
 | F13 | Lacak pesanan (tamu) | F10, F11 | Gel. 3 · #16 | ⬜ Belum | — | — |
 | F16 | Akun pelanggan & pesanan saya | F15 | Gel. 5 · #18 | ⬜ Belum | — | — |
@@ -35,10 +35,62 @@ Daftar kumulatif semua file yang dibuat/diubah Shalwa. Satu baris per file; perb
 | `resources/views/shop/cart-badge.blade.php` | Badge jumlah item keranjang di header (otomatis ter-update lewat event `cart-updated`) | F07 |
 | `routes/shop/cart.php` | Route `GET /keranjang` → `cart` | F07 |
 | `app/Livewire/Shop/ProductOptionPicker.php` | Menyambungkan `addToCart()` ke `CartService::add()` dan event `cart-updated` (commit terpisah, milik Fikri) | F07 |
-| `tests/Feature/CartTest.php` | 7 skenario test otomatis keranjang belanja | F07 |
+| `tests/Feature/CartTest.php` | 7 skenario test otomatis keranjang belanja (disesuaikan untuk redirect checkout di F09) | F07, F09 |
+| `app/Services/OrderService.php` | Pembuatan pesanan dalam `DB::transaction` dengan `lockForUpdate()`, retry kode unik, hitung ulang server, kuota mingguan, dan pembersihan keranjang pasca-commit | F09 |
+| `app/Livewire/Shop/Checkout.php` | Komponen Livewire `/checkout` (alamat, autocomplete RajaOngkir, pilih kurir, persetujuan kebijakan pre-order, submit pesanan) | F09 |
+| `resources/views/shop/checkout.blade.php` | Tampilan `/checkout` dengan stepper, kartu alamat/kurir/bayar, ringkasan sticky desktop & bar mobile | F09 |
+| `app/Http/Controllers/Shop/CheckoutSuccessController.php` | Halaman konfirmasi & instruksi pembayaran manual `/checkout/sukses/{code}` (signed URL) | F09 |
+| `resources/views/shop/checkout-success.blade.php` | Tampilan kode pesanan, nominal bayar sekarang, batas waktu, rekening/QRIS | F09 |
+| `routes/shop/checkout.php` | Route `GET /checkout` (`checkout`) dan `GET /checkout/sukses/{order:code}` (`checkout.success`) | F09 |
+| `tests/Feature/CheckoutTest.php` | 7 skenario feature test checkout, kuota, race stok, tipe campur, dan fallback ongkir | F09 |
 
 ## Log Fitur
 Entri terbaru di paling atas.
+
+### F09 — Checkout & pembuatan pesanan · ✅ Selesai (siap PR) · 2026-12-15
+**Branch:** `feat/F09-checkout-dan-pembuatan-pesanan`
+**Ringkasan:** Pembeli sekarang bisa menyelesaikan pesanan di `/checkout` dengan mengisi data pembeli tamu dan alamat, mencari kecamatan tujuan otomatis (RajaOngkir), memilih kurir (atau tetap lanjut dengan fallback admin bila API mati), dan mencentang kebijakan pre-order. Pesanan beserta item dan tagihan pembayaran pertama dibuat di server lewat `OrderService` di dalam transaksi database dengan penguncian stok & kuota (`lockForUpdate()`), kode pesanan unik `LC-YYMMDD-XXXX` dengan retry, serta pembersihan keranjang hanya untuk tipe yang di-checkout setelah commit sukses.
+
+**File dibuat**
+| File | Fungsi |
+|---|---|
+| `app/Services/OrderService.php` | Membuat `Order`, `OrderItem`, dan `Payment` pertama (`dp`/`full`) dalam `DB::transaction` dengan `lockForUpdate()` stok & kuota, retry kode unik, hitung ulang harga & ongkir di server, dan `CartService::clear($type)` setelah commit |
+| `app/Livewire/Shop/Checkout.php` | Mengelola form tamu, autocomplete tujuan (`ShippingService`), daftar kurir, validasi kebijakan pre-order, dan pencegahan ganda |
+| `resources/views/shop/checkout.blade.php` | Tampilan `/checkout` sesuai Design Guideline (stepper, form alamat, kartu kurir, ringkasan kanan sticky & bar bawah mobile) |
+| `app/Http/Controllers/Shop/CheckoutSuccessController.php` | Mengambil detail pesanan & info rekening/QRIS dari `settings` untuk halaman sukses |
+| `resources/views/shop/checkout-success.blade.php` | Halaman sukses `/checkout/sukses/{code}` berisi kode pesanan, nominal bayar, batas waktu, rekening/QRIS, dan tombol lanjut |
+| `routes/shop/checkout.php` | Mendaftarkan `GET /checkout` (`checkout`) dan `GET /checkout/sukses/{order:code}` (`checkout.success`, middleware `signed`) |
+| `tests/Feature/CheckoutTest.php` | 7 test otomatis: checkout pre-order & signed URL sukses, ready stock & pengurangan stok, pembulatan DP & tahan manipulasi kurir, kuota penuh, race stok, keranjang tipe campur, dan fallback ongkir |
+
+**File diubah**
+| File | Perubahan | Milik |
+|---|---|---|
+| `tests/Feature/CartTest.php` | Menyesuaikan ekspektasi `Cart::checkout('preorder')` dari toast sementara menjadi `assertRedirect(route('checkout'))` karena route `checkout` kini sudah aktif | sendiri |
+
+**Route baru:** `GET /checkout` → `checkout`, `GET /checkout/sukses/{order:code}` → `checkout.success` (`signed`)
+**Database:** tidak ada migrasi baru
+**Variabel .env baru:** tidak ada
+**Paket baru:** tidak ada
+
+**Cara menguji**
+1. Jalankan `npm run build` dan `php artisan test --filter=CheckoutTest` serta `php artisan test` (127 test lulus).
+2. Jalankan `php artisan serve`, masukkan produk ke keranjang, klik **Checkout**, isi alamat & pilih kecamatan (pakai `RAJAONGKIR_FAKE=true` di `.env` lokal atau key RajaOngkir asli), lalu klik **Buat Pesanan**.
+3. Periksa halaman `/checkout` dan `/checkout/sukses/{code}` pada lebar HP `360 px` dan desktop.
+
+**Checklist "Selesai jika"** (dari docs/03)
+- [x] Checkout pre-order menghasilkan order `menunggu_dp` dengan DP benar (`CheckoutTest` lulus)
+- [x] Kuota penuh menolak checkout (`CheckoutTest::test_kuota_preorder_penuh_menolak_checkout_dan_menjaga_keranjang` lulus)
+- [x] Feature test perhitungan DP, race stok, dan keranjang tipe campur lulus (`CheckoutTest` 7/7 lulus; total `php artisan test` 127/127 lulus)
+- [ ] Pemeriksaan visual langsung di browser pada lebar `360 px` dan desktop disarankan dicek cepat lewat `php artisan serve` sebelum merge PR (`npm run build` sudah diverifikasi sukses)
+
+**Dampak ke anggota lain:**
+- **Sabrina (F10 Pembayaran manual):** di `checkout-success.blade.php` sudah disiapkan tautan otomatis ke `route('payment.show', $order->code)` jika route tersebut dibuat di F10.
+- **Shalwa (F12 Request custom & F13 Lacak pesanan):** `OrderService` dan halaman sukses/lacak dapat saling menyambungkan tautan `route('tracking')` begitu F13 tersedia.
+
+**Catatan & TODO:**
+- Halaman sukses dilindungi `signed` URL agar data alamat/HP tamu tidak dapat diakses hanya dengan menebak kode pesanan.
+
+**Pesan commit:** `feat(F09): checkout dan pembuatan pesanan dengan transaksi stok serta kuota`
 
 ### F07 — Keranjang · ✅ Selesai (siap PR) · 2026-12-15
 **Branch:** `feat/F07-keranjang`
