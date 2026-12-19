@@ -12,8 +12,8 @@
 | F08 | Cek ongkir (RajaOngkir) | Gelombang 1 | Gel. 2 · #4 | 🔀 Merged | `feat/F08-cek-ongkir` | 2026-12-11 |
 | F07 | Keranjang | F03 | Gel. 3 · #11 | 🔀 Merged | `feat/F07-keranjang` | 2026-12-15 |
 | F09 | Checkout & pembuatan pesanan | F07, F08 | Gel. 3 · #13 | 🔀 Merged | `feat/F09-checkout-dan-pembuatan-pesanan` | 2026-12-15 |
-| F12 | Request custom & penawaran | F09, F11 | Gel. 3 · #15 | ✅ Selesai (siap PR) | `feat/F12-request-custom-dan-penawaran` | 2026-12-19 |
-| F13 | Lacak pesanan (tamu) | F10, F11 | Gel. 3 · #16 | ⬜ Belum | — | — |
+| F12 | Request custom & penawaran | F09, F11 | Gel. 3 · #15 | 🔀 Merged | `feat/F12-request-custom-dan-penawaran` | 2026-12-19 |
+| F13 | Lacak pesanan (tamu) | F10, F11 | Gel. 3 · #16 | ✅ Selesai (siap PR) | `feat/F13-lacak-pesanan-tamu` | 2026-12-19 |
 | F16 | Akun pelanggan & pesanan saya | F15 | Gel. 5 · #18 | ⬜ Belum | — | — |
 | F18 | Tracking resi | F16 | Gel. 5 · #21 | ⬜ Belum | — | — |
 | F27 | Biteship (opsional) | Tahap 2 | Gel. 6 | ⬜ Belum | — | — |
@@ -56,8 +56,54 @@ Daftar kumulatif semua file yang dibuat/diubah Shalwa. Satu baris per file; perb
 | `routes/shop/custom.php` | Route `GET /custom` (`custom`) dan `GET /custom/penawaran/{customRequest}` (`custom.offer`, `signed`) | F12 |
 | `routes/admin/custom-requests.php` | Route `admin.custom-requests.index` dan `admin.custom-requests.show` | F12 |
 | `tests/Feature/CustomRequestTest.php` | 5 skenario feature test request custom, upload maks 3 foto, admin penawaran, signed URL, checkout custom, kuota, dan penolakan | F12 |
+| `app/Services/OrderTrackingService.php` | Pencarian pesanan `kode + HP` (normalisasi kanonik `62...`, rate limit 10x/menit per IP), pemetaan timeline seluruh status, validasi tombol bayar selaras F10, dan sanitasi data tampil | F13 |
+| `app/Livewire/Shop/OrderTracking.php` | Komponen Livewire `/lacak` dengan form verifikasi kode & nomor HP serta pengisian opsional `?kode=` tanpa membocorkan detail | F13 |
+| `resources/views/shop/tracking.blade.php` | Tampilan `/lacak`: timeline status vertikal, foto hasil publik, kartu pembayaran + tombol bayar, kurir & resi (+ salin), dan item pesanan | F13 |
+| `routes/shop/tracking.php` | Route `GET /lacak` → `tracking` | F13 |
+| `tests/Feature/OrderTrackingTest.php` | 6 skenario feature test pelacakan tamu, normalisasi HP, proteksi kebocoran data, rate limit per IP, konsistensi tombol bayar F10, dan timeline semua status | F13 |
 
 ## Log Fitur
+Entri terbaru di paling atas.
+
+### F13 — Lacak pesanan (tamu) · ✅ Selesai (siap PR) · 2026-12-19
+**Branch:** `feat/F13-lacak-pesanan-tamu`
+**Ringkasan:** Pembeli tamu sekarang bisa memantau status pesanan mereka di `/lacak` menggunakan kode pesanan dan nomor HP yang dinormalisasi ke bentuk kanonik `62...` (mendukung `08`, `+62`, spasi, dan tanda hubung) dengan batas pencarian 10 kali per menit per IP. Jika cocok, halaman menampilkan timeline status lengkap, foto hasil rajutan (jika ada di disk publik), rincian tagihan & tombol bayar langsung ke `/bayar/{kode}` saat menunggu DP atau pelunasan, kurir & nomor resi dengan tombol salin, serta item pesanan tanpa memunculkan alamat lengkap maupun data pribadi lain.
+
+**File dibuat**
+| File | Fungsi |
+|---|---|
+| `app/Services/OrderTrackingService.php` | Pencarian tepat `kode + HP` tanpa `LIKE`, normalisasi nomor HP ke `62...`, `RateLimiter` per IP (gagal & berhasil sama-sama dihitung), peta `status → timeline` untuk `Ready` maupun `Pre-order`/`Custom`, aturan tombol bayar konsisten dengan F10, dan penjagaan URL foto hasil publik |
+| `app/Livewire/Shop/OrderTracking.php` | Mengelola form pencarian `/lacak`, pengisian awal `?kode=` tanpa merender detail, pesan error identik untuk kode tidak ada maupun HP salah, serta verifikasi ulang pesanan terpilih |
+| `resources/views/shop/tracking.blade.php` | Tampilan `/lacak` mengikuti Design Guideline (§7.7 Timeline, §7.11): form, timeline vertikal, foto hasil, kartu pembayaran, kurir & resi + tombol salin, dan rincian item tanpa PII |
+| `routes/shop/tracking.php` | Mendaftarkan `GET /lacak` dengan nama route `tracking` (mengaktifkan menu bawah `Pesanan`, menu footer, dan tautan `/lacak` dari pesan WA F11) |
+| `tests/Feature/OrderTrackingTest.php` | 6 test otomatis: `?kode=` tidak membocorkan detail, lacak & bayar pelunasan, normalisasi `+62`/`08`/spasi/tanda hubung & tolak substring, tamu B ditolak pada pesanan tamu A dengan pesan identik, rate limit 10x/menit per IP, serta konsistensi tombol bayar F10 & timeline semua status |
+
+**File diubah:** tidak ada (hanya file progres ini)
+
+**Route baru:** `GET /lacak` → `tracking`
+**Database:** tidak ada
+**Variabel .env baru:** tidak ada
+**Paket baru:** tidak ada
+
+**Cara menguji**
+1. Jalankan `npm run build` dan `php artisan test --filter=OrderTrackingTest` serta `php artisan test` (161 test lulus).
+2. Jalankan `php artisan serve`, buka `/lacak`, masukkan salah satu kode pesanan contoh dari `OrderSeeder` beserta nomor HP-nya (mis. dengan format `08...`, `+62...`, atau tanda hubung).
+3. Pastikan timeline, foto hasil (jika sudah diunggah), kartu pembayaran, tombol bayar pelunasan (bila berstatus `menunggu_dp`/`menunggu_pelunasan`/`menunggu_pembayaran`), dan tombol salin resi berjalan rapi di lebar `360 px` dan desktop.
+
+**Checklist "Selesai jika"** (dari docs/03)
+- [x] Tamu bisa melihat status dan membayar pelunasan dari `/lacak` (`OrderTrackingTest` lulus dengan tautan langsung ke `route('payment.show', $order->code)`)
+- [x] Kombinasi kode + HP salah tidak membocorkan data (`OrderTrackingTest` lulus: pesan error identik, `?kode=` saja tidak merender detail, tamu B ditolak, alamat/email/bukti privat tidak ditampilkan, rate limit 10x/menit per IP aktif)
+- [ ] Pemeriksaan visual langsung di browser pada lebar `360 px` dan desktop disarankan dicek cepat lewat `php artisan serve` sebelum merge PR (`npm run build` sudah diverifikasi sukses)
+
+**Dampak ke anggota lain:**
+- **Sabrina (F11):** tautan lacak di `AdminOrderService::whatsappUpdateMessage()` (`route('tracking', ['kode' => $order->code])`) kini otomatis aktif dan langsung mengisi kolom kode saat dibuka tamu.
+- **Sabrina (F10):** tombol bayar di `/lacak` langsung mengarah ke `route('payment.show', $order->code)` mengikuti aturan status bayar F10.
+- **Shalwa (F18 Tracking resi):** di Tahap 2, riwayat tracking resi API RajaOngkir dapat disisipkan ke kartu Pengiriman di `OrderTrackingService` / `tracking.blade.php`.
+
+**Catatan & TODO:**
+- Alamat lengkap, email, nama/no HP tamu, dan path berkas bukti transfer privat sengaja tidak ditampilkan di halaman publik `/lacak` demi privasi.
+
+**Pesan commit:** `feat(F13): tambah halaman lacak pesanan tamu dengan verifikasi kode dan nomor HP`
 Entri terbaru di paling atas.
 
 ### F12 — Request custom & penawaran · ✅ Selesai (siap PR) · 2026-12-19
