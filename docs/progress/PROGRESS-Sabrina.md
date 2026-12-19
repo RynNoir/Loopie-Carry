@@ -10,8 +10,8 @@
 | Fitur | Judul | Butuh | Gelombang · Antrean | Status | Branch | Tanggal |
 |---|---|---|---|---|---|---|
 | F14 | Dashboard & pengaturan | Gelombang 1 | Gel. 2 · #5 | 🔀 Merged | `feat/F14-dashboard-pengaturan` | 2026-12-12 |
-| F11 | Kelola pesanan & pengiriman | F14 | Gel. 3 · #12 | ✅ Selesai (siap PR) | `feat/F11-kelola-pesanan` | 2026-12-19 |
-| F10 | Pembayaran manual & kedaluwarsa | F09, F11 | Gel. 3 · #14 | ⬜ Belum | — | — |
+| F11 | Kelola pesanan & pengiriman | F14 | Gel. 3 · #12 | 🔀 Merged | `feat/F11-kelola-pesanan` | 2026-12-19 |
+| F10 | Pembayaran manual & kedaluwarsa | F09, F11 | Gel. 3 · #14 | ✅ Selesai (siap PR) | `feat/F10-pembayaran-manual` | 2026-12-19 |
 | F17 | Pembayaran Midtrans | F16 | Gel. 5 · #20 | ⬜ Belum | — | — |
 | F23 | Laporan penjualan | Tahap 2 | Gel. 6 | ⬜ Belum | — | — |
 | F24 | Voucher | F23 | Gel. 6 | ⬜ Belum | — | — |
@@ -28,18 +28,84 @@ Daftar kumulatif semua file yang dibuat/diubah Sabrina. Satu baris per file; per
 | `resources/views/admin/settings/index.blade.php` | Tampilan form Pengaturan Toko dengan bar simpan sticky | F14 |
 | `routes/admin/settings.php` | Route `GET /admin/settings` (`admin.settings.index`) | F14 |
 | `tests/Feature/AdminDashboardSettingsTest.php` | Feature test hak akses, akurasi statistik dashboard, penyimpanan pengaturan, cari lokasi asal, validasi, dan upload/hapus QRIS | F14 |
-| `app/Services/AdminOrderService.php` | Logika transisi status pesanan dari panel admin (`DB::transaction` + `lockForUpdate`), upload foto hasil + hitung ulang ongkir custom, pengembalian stok/kuota saat batal, serta link update WA | F11 |
+| `app/Services/AdminOrderService.php` | Logika transisi status pesanan dari panel admin (`DB::transaction` + `lockForUpdate`), upload foto hasil + hitung ulang ongkir custom, pengembalian stok/kuota saat batal, serta link update WA (method sementara `confirmManualPayment` dihapus di F10) | F11, F10 |
 | `app/Livewire/Admin/OrdersIndex.php` | Logika daftar pesanan admin dengan pencarian kode/nama/HP, filter status & tipe, dan pagination | F11 |
-| `app/Livewire/Admin/OrderDetail.php` | Logika detail pesanan: timeline status, item + opsi, pembayaran, upload foto hasil, input resi, pembatalan, dan tombol WA | F11 |
+| `app/Livewire/Admin/OrderDetail.php` | Logika detail pesanan: timeline status, item + opsi, verifikasi pembayaran via `PaymentService`, upload foto hasil, input resi, pembatalan, dan tombol WA | F11, F10 |
 | `app/Livewire/Admin/ShipmentsIndex.php` | Logika halaman Pengiriman & Resi untuk pengemasan, input kurir & resi, dan penyelesaian pesanan | F11 |
 | `resources/views/admin/orders/index.blade.php` | Tampilan daftar pesanan responsif (kartu di HP 360 px, tabel di desktop) | F11 |
-| `resources/views/admin/orders/show.blade.php` | Tampilan detail pesanan admin beserta form aksi status dan timeline | F11 |
+| `resources/views/admin/orders/show.blade.php` | Tampilan detail pesanan admin beserta panel verifikasi bukti transfer, aksi status, dan timeline | F11, F10 |
 | `resources/views/admin/shipments/index.blade.php` | Tampilan daftar Pengiriman & Resi dengan form cepat input resi | F11 |
 | `routes/admin/orders.php` | Route `admin.orders.index`, `admin.orders.show`, dan `admin.shipments.index` | F11 |
-| `tests/Feature/AdminOrderTest.php` | 14 feature test untuk F11 (akses admin, filter, alur pre-order penuh, hitung ulang ongkir custom, batal ready/pre-order, penolakan transisi tidak valid, resi, dan WA) | F11 |
+| `tests/Feature/AdminOrderTest.php` | 14 feature test untuk F11 (disesuaikan memakai aksi verifikasi F10) | F11, F10 |
+| `app/Services/PaymentService.php` | Layanan inti pembayaran manual: unggah bukti ke storage privat (`local`), terima/tolak bukti admin, dan kedaluwarsa otomatis `expireOverdue()` yang idempotent (`DB::transaction` + `lockForUpdate`) | F10 |
+| `app/Jobs/ExpireUnpaidPayments.php` | Job terjadwal yang menjalankan `PaymentService::expireOverdue()` | F10 |
+| `app/Livewire/Shop/ManualPayment.php` | Logika halaman `/bayar/{code}` untuk pembeli mengunggah bukti transfer dan melihat hitung mundur batas waktu | F10 |
+| `resources/views/shop/payment.blade.php` | Tampilan `/bayar/{code}`: rekening/QRIS, nominal, hitung mundur, foto hasil, alasan penolakan, dan form unggah bukti (tanpa alamat/HP pembeli) | F10 |
+| `routes/shop/payment.php` | Route `GET /bayar/{order:code}` → `payment.show` | F10 |
+| `app/Livewire/Admin/PaymentsIndex.php` | Logika halaman verifikasi pembayaran `/admin/payments` (filter status/jenis, pratinjau bukti privat, terima & tolak dengan alasan) | F10 |
+| `resources/views/admin/payments/index.blade.php` | Tampilan daftar pembayaran masuk admin dengan pratinjau bukti dan form penolakan | F10 |
+| `app/Http/Controllers/Admin/PaymentProofController.php` | Controller khusus admin untuk menayangkan bukti transfer dari disk privat `local` | F10 |
+| `routes/admin/payments.php` | Route `admin.payments.index` dan `admin.payments.proof` | F10 |
+| `routes/console.php` | Menjadwalkan `ExpireUnpaidPayments` setiap menit (`everyMinute()`) | F10 |
+| `tests/Feature/ManualPaymentTest.php` | 9 feature test F10 (privasi halaman bayar, storage privat, validasi bukti, proteksi admin, terima/tolak & unggah ulang, batas 2 menit, idempotensi stok/kuota, dan scheduler) | F10 |
 
 ## Log Fitur
 Entri terbaru di paling atas.
+
+### F10 — Pembayaran manual & kedaluwarsa · ✅ Selesai (siap PR) · 2026-12-19
+**Branch:** `feat/F10-pembayaran-manual`
+**Ringkasan:** Pembeli sekarang bisa membayar transfer manual di `/bayar/{code}` (melihat rekening & QRIS dari `settings`, nominal tagihan, hitung mundur batas waktu, serta mengunggah bukti transfer ke storage privat tanpa menampilkan alamat atau no. HP pembeli). Admin dapat meninjau bukti masuk di `/admin/payments` maupun langsung dari detail pesanan `/admin/orders/{order}` untuk menerima (`paid` → `dp_dibayar`/`lunas`) atau menolak dengan alasan agar pembeli bisa mengunggah ulang. Job `ExpireUnpaidPayments` berjalan otomatis lewat scheduler tiap menit untuk mengedaluwarsakan pembayaran `pending` yang lewat batas secara idempotent dan mengembalikan stok/kuota.
+
+**File dibuat**
+| File | Fungsi |
+|---|---|
+| `app/Services/PaymentService.php` | Mengelola `uploadProof()` (konversi WebP ke disk `local`, status `menunggu_verifikasi`), `approve()`, `reject()`, dan `expireOverdue()` secara idempotent dalam `DB::transaction` + `lockForUpdate()` |
+| `app/Jobs/ExpireUnpaidPayments.php` | Queue job yang memanggil `PaymentService::expireOverdue()` |
+| `app/Livewire/Shop/ManualPayment.php` | Komponen Livewire halaman pembayaran pembeli `/bayar/{order:code}` beserta validasi gambar & ukuran file (`ImageUploader::RULES`) |
+| `resources/views/shop/payment.blade.php` | Tampilan `/bayar/{order:code}` responsif 360 px–desktop sesuai Design Guideline (menjaga privasi alamat & no. HP tamu) |
+| `routes/shop/payment.php` | Mendaftarkan `GET /bayar/{order:code}` (`payment.show`) |
+| `app/Livewire/Admin/PaymentsIndex.php` | Daftar verifikasi pembayaran admin (`/admin/payments`) dengan pencarian, filter status & jenis tagihan, pratinjau, terima, dan tolak beralasan |
+| `resources/views/admin/payments/index.blade.php` | Tampilan halaman admin Pembayaran |
+| `app/Http/Controllers/Admin/PaymentProofController.php` | Menayangkan file bukti transfer dari `storage/app/private` khusus admin (`auth` + `admin`) |
+| `routes/admin/payments.php` | Mendaftarkan `/admin/payments` (`admin.payments.index`) dan `/admin/payments/{payment}/proof` (`admin.payments.proof`) |
+| `tests/Feature/ManualPaymentTest.php` | 9 feature test (74 assertion) mencakup seluruh skenario F10 |
+
+**File diubah**
+| File | Perubahan | Milik |
+|---|---|---|
+| `routes/console.php` | Menambah jadwal `Schedule::job(new ExpireUnpaidPayments)->everyMinute();` tanpa mengubah baris lain | Bersama (izin Sabrina) |
+| `app/Services/AdminOrderService.php` | Menghapus method sementara `confirmManualPayment()` yang dibuat di F11 | Sendiri (F11) |
+| `app/Livewire/Admin/OrderDetail.php` | Mengganti `confirmManualPayment()` dengan `approvePayment()` dan `rejectPayment()` lewat `PaymentService` | Sendiri (F11) |
+| `resources/views/admin/orders/show.blade.php` | Mengganti panel konfirmasi sementara F11 dengan panel verifikasi bukti transfer + pratinjau privat, terima, tolak beralasan, dan tautan ke `/admin/payments` | Sendiri (F11) |
+| `tests/Feature/AdminOrderTest.php` | Menyesuaikan langkah konfirmasi pembayaran di `OrderDetail` dari `confirmManualPayment` menjadi `approvePayment` | Sendiri (F11) |
+
+**Route baru:** `GET /bayar/{order:code}` → `payment.show`, `GET /admin/payments` → `admin.payments.index`, `GET /admin/payments/{payment}/proof` → `admin.payments.proof`
+**Database:** tidak ada
+**Variabel .env baru:** tidak ada
+**Paket baru:** tidak ada
+
+**Cara menguji**
+1. Pastikan `.env` sudah ada, jalankan `npm run build`, lalu `php artisan test --filter=ManualPaymentTest` (9 test lulus) dan `php artisan test` (150 test lulus).
+2. Buka `/bayar/{code}` dari halaman sukses checkout (atau pesanan `menunggu_dp` dari seeder), unggah foto bukti transfer, pastikan tidak bisa diakses lewat `/storage/payment-proofs/...`.
+3. Login sebagai admin, buka `/admin/payments` (atau `/admin/orders/{order}`), lihat bukti, uji **Tolak** dengan alasan lalu unggah ulang di `/bayar/{code}`, lalu uji **Terima** sampai status pesanan menjadi `dp_dibayar` / `lunas`.
+4. Untuk menguji kedaluwarsa otomatis 2 menit di lokal: buat tagihan dengan `expires_at` 2 menit ke depan, tunggu lewat batas waktu, lalu jalankan `php artisan schedule:run` (dan `php artisan queue:work --stop-when-empty`).
+
+**Checklist "Selesai jika"** (dari docs/03)
+- [x] Halaman bayar menampilkan rekening/QRIS dari `settings`, nominal, hitung mundur batas waktu, dan upload bukti ke storage privat (`ManualPaymentTest` 3 test lulus)
+- [x] Admin dapat melihat daftar bukti masuk, menayangkan bukti privat (non-admin ditolak), menerima (`paid` → `dp_dibayar`/`lunas`), dan menolak dengan alasan hingga pembeli bisa unggah ulang (`ManualPaymentTest` 3 test lulus)
+- [x] Alur DP manual berjalan sampai status berubah, dan dengan batas waktu 2 menit job `ExpireUnpaidPayments` otomatis mengedaluwarsakan pesanan serta mengembalikan stok/kuota secara idempotent termasuk saat bersinggungan dengan pembatalan F11 (`ManualPaymentTest` 3 test lulus)
+- [ ] Pemeriksaan visual langsung di browser Chrome pada lebar `360 px` dan desktop belum dijalankan di sesi ini (`npm run build` sukses; disarankan cek klik cepat via `php artisan serve` sebelum merge PR)
+
+**Dampak ke anggota lain:**
+- **Shalwa (F09 Checkout, F12 Custom, F13 Lacak):** route `payment.show` (`/bayar/{order:code}`) kini aktif sehingga tombol *"Unggah Bukti Pembayaran"* di `checkout-success.blade.php` (F09) otomatis berfungsi dan siap ditautkan dari halaman `/lacak` (F13) untuk bayar DP maupun pelunasan.
+- **Sabrina (F17 Midtrans):** `admin.payments.index` dan `PaymentService` sudah tersedia untuk nantinya menampilkan transaksi Midtrans bersama verifikasi manual di halaman Pembayaran.
+- **Reyhan (F15 Deploy):** pastikan cron server menjalankan `php artisan schedule:run` tiap menit dan queue worker aktif agar `ExpireUnpaidPayments` berjalan otomatis.
+
+**Catatan & TODO:**
+- **Frekuensi scheduler di `routes/console.php`:** `docs/03` §F10 menyebut "tiap 15 menit" (sementara `docs/04` tidak menentukan frekuensi dan `docs/01` §7 menetapkan batas default DP 24 jam serta pelunasan 3 hari). Dipilih `everyMinute()` karena kriteria "Selesai jika" di `docs/03` §F10 menguji batas waktu **2 menit**, sehingga jadwal per menit mencegah keterlambatan eksekusi hingga 15 menit sambil tetap ringan dan idempotent.
+- **Privasi halaman `/bayar/{code}`:** alamat lengkap, no. HP, dan email tamu tidak ditampilkan di halaman ini karena route memakai kode pesanan tanpa `signed` URL agar mudah diakses pembeli.
+
+**Pesan commit:** `feat(F10): pembayaran manual pembeli, verifikasi bukti privat, dan kedaluwarsa otomatis`
 
 ### F11 — Admin: kelola pesanan & pengiriman · ✅ Selesai (siap PR) · 2026-12-19
 **Branch:** `feat/F11-kelola-pesanan`

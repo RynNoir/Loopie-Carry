@@ -3,11 +3,13 @@
 namespace App\Livewire\Admin;
 
 use App\Enums\OrderStatus;
+use App\Enums\PaymentStatus;
 use App\Enums\ProductType;
 use App\Exceptions\InvalidStatusTransition;
 use App\Models\Order;
 use App\Services\AdminOrderService;
 use App\Services\ImageUploader;
+use App\Services\PaymentService;
 use Illuminate\Support\Facades\Storage;
 use InvalidArgumentException;
 use Livewire\Attributes\Layout;
@@ -39,6 +41,10 @@ class OrderDetail extends Component
 
     public bool $showCancelForm = false;
 
+    public bool $showRejectPaymentForm = false;
+
+    public string $paymentRejectReason = '';
+
     public bool $statusJustChanged = false;
 
     public ?string $shippingPreviewNote = null;
@@ -60,15 +66,32 @@ class OrderDetail extends Component
         ], ImageUploader::MESSAGES);
     }
 
-    /**
-     * Sementara untuk F11 sebelum F10 (verifikasi pembayaran manual) selesai; diganti di F10.
-     */
-    public function confirmManualPayment(AdminOrderService $service): void
+    public function approvePayment(int $paymentId, PaymentService $payments): void
     {
         try {
-            $order = $service->confirmManualPayment($this->orderId);
-            $this->onStatusChanged($order, "Pembayaran pesanan #{$order->code} dikonfirmasi ({$order->status->label()}).");
-        } catch (InvalidStatusTransition $e) {
+            $payment = $payments->approve($paymentId);
+            $this->showRejectPaymentForm = false;
+            $this->paymentRejectReason = '';
+            $this->onStatusChanged($payment->order, "Pembayaran pesanan #{$payment->order->code} diterima ({$payment->order->status->label()}).");
+        } catch (InvalidStatusTransition|InvalidArgumentException $e) {
+            $this->dispatch('toast', message: $e->getMessage(), type: 'error');
+        }
+    }
+
+    public function rejectPayment(int $paymentId, PaymentService $payments): void
+    {
+        $validated = $this->validate([
+            'paymentRejectReason' => ['required', 'string', 'max:255'],
+        ], [], [
+            'paymentRejectReason' => 'alasan penolakan',
+        ]);
+
+        try {
+            $payment = $payments->reject($paymentId, $validated['paymentRejectReason']);
+            $this->showRejectPaymentForm = false;
+            $this->paymentRejectReason = '';
+            $this->dispatch('toast', message: "Bukti pembayaran #{$payment->order->code} ditolak.");
+        } catch (InvalidStatusTransition|InvalidArgumentException $e) {
             $this->dispatch('toast', message: $e->getMessage(), type: 'error');
         }
     }
@@ -223,11 +246,17 @@ class OrderDetail extends Component
         }
     }
 
-    public function render(AdminOrderService $service)
+    public function render(AdminOrderService $service, PaymentService $payments)
     {
         $order = Order::query()
             ->with(['items.product', 'payments' => fn ($query) => $query->latest('id')])
             ->findOrFail($this->orderId);
+
+        $activePayment = $payments->activePaymentFor($order);
+        $canVerifyPayment = $activePayment !== null && in_array($activePayment->status, [
+            PaymentStatus::Pending,
+            PaymentStatus::MenungguVerifikasi,
+        ], true);
 
         $resultPhotoUrl = null;
         if ($this->resultPhoto !== null && ! $this->getErrorBag()->has('resultPhoto')) {
@@ -238,6 +267,8 @@ class OrderDetail extends Component
 
         return view('admin.orders.show', [
             'order' => $order,
+            'activePayment' => $activePayment,
+            'canVerifyPayment' => $canVerifyPayment,
             'timeline' => $this->buildTimeline($order),
             'resultPhotoUrl' => $resultPhotoUrl,
             'waUpdateUrl' => $service->whatsappUpdateUrl($order),
