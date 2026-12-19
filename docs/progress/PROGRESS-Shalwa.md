@@ -11,8 +11,8 @@
 |---|---|---|---|---|---|---|
 | F08 | Cek ongkir (RajaOngkir) | Gelombang 1 | Gel. 2 · #4 | 🔀 Merged | `feat/F08-cek-ongkir` | 2026-12-11 |
 | F07 | Keranjang | F03 | Gel. 3 · #11 | 🔀 Merged | `feat/F07-keranjang` | 2026-12-15 |
-| F09 | Checkout & pembuatan pesanan | F07, F08 | Gel. 3 · #13 | ✅ Selesai (siap PR) | `feat/F09-checkout-dan-pembuatan-pesanan` | 2026-12-15 |
-| F12 | Request custom & penawaran | F09, F11 | Gel. 3 · #15 | ⬜ Belum | — | — |
+| F09 | Checkout & pembuatan pesanan | F07, F08 | Gel. 3 · #13 | 🔀 Merged | `feat/F09-checkout-dan-pembuatan-pesanan` | 2026-12-15 |
+| F12 | Request custom & penawaran | F09, F11 | Gel. 3 · #15 | ✅ Selesai (siap PR) | `feat/F12-request-custom-dan-penawaran` | 2026-12-19 |
 | F13 | Lacak pesanan (tamu) | F10, F11 | Gel. 3 · #16 | ⬜ Belum | — | — |
 | F16 | Akun pelanggan & pesanan saya | F15 | Gel. 5 · #18 | ⬜ Belum | — | — |
 | F18 | Tracking resi | F16 | Gel. 5 · #21 | ⬜ Belum | — | — |
@@ -36,16 +36,80 @@ Daftar kumulatif semua file yang dibuat/diubah Shalwa. Satu baris per file; perb
 | `routes/shop/cart.php` | Route `GET /keranjang` → `cart` | F07 |
 | `app/Livewire/Shop/ProductOptionPicker.php` | Menyambungkan `addToCart()` ke `CartService::add()` dan event `cart-updated` (commit terpisah, milik Fikri) | F07 |
 | `tests/Feature/CartTest.php` | 7 skenario test otomatis keranjang belanja (disesuaikan untuk redirect checkout di F09) | F07, F09 |
-| `app/Services/OrderService.php` | Pembuatan pesanan dalam `DB::transaction` dengan `lockForUpdate()`, retry kode unik, hitung ulang server, kuota mingguan, dan pembersihan keranjang pasca-commit | F09 |
+| `app/Services/OrderService.php` | Pembuatan pesanan dalam `DB::transaction` dengan `lockForUpdate()`, retry kode unik, hitung ulang server, kuota mingguan, pembersihan keranjang, dan pembuatan order custom (F12) | F09, F12 |
 | `app/Livewire/Shop/Checkout.php` | Komponen Livewire `/checkout` (alamat, autocomplete RajaOngkir, pilih kurir, persetujuan kebijakan pre-order, submit pesanan) | F09 |
 | `resources/views/shop/checkout.blade.php` | Tampilan `/checkout` dengan stepper, kartu alamat/kurir/bayar, ringkasan sticky desktop & bar mobile | F09 |
 | `app/Http/Controllers/Shop/CheckoutSuccessController.php` | Halaman konfirmasi & instruksi pembayaran manual `/checkout/sukses/{code}` (signed URL) | F09 |
 | `resources/views/shop/checkout-success.blade.php` | Tampilan kode pesanan, nominal bayar sekarang, batas waktu, rekening/QRIS | F09 |
 | `routes/shop/checkout.php` | Route `GET /checkout` (`checkout`) dan `GET /checkout/sukses/{order:code}` (`checkout.success`) | F09 |
 | `tests/Feature/CheckoutTest.php` | 7 skenario feature test checkout, kuota, race stok, tipe campur, dan fallback ongkir | F09 |
+| `app/Services/CustomRequestService.php` | Layanan ajukan request custom (maks 3 foto WebP), transisi status, kirim penawaran/tolak admin, signed URL, dan link WA pembeli | F12 |
+| `app/Livewire/Shop/CustomRequestForm.php` | Komponen Livewire `/custom` (form request custom + daftar "Request Custom Saya" dari sesi/akun) | F12 |
+| `resources/views/shop/custom.blade.php` | Tampilan `/custom` sesuai Design Guideline (`4._pesan_custom.png`) | F12 |
+| `app/Livewire/Shop/CustomRequestOffer.php` | Komponen Livewire `/custom/penawaran/{customRequest}` (detail penawaran & checkout khusus custom) | F12 |
+| `resources/views/shop/custom-offer.blade.php` | Tampilan detail & penawaran custom, tombol Tanya Admin, Batalkan, dan form Setujui & Bayar DP | F12 |
+| `resources/views/shop/partials/custom-progress.blade.php` | Indikator progress 3 langkah request custom | F12 |
+| `app/Livewire/Admin/CustomRequestsIndex.php` | Daftar request custom admin dengan pencarian dan filter status | F12 |
+| `resources/views/admin/custom-requests/index.blade.php` | Tampilan daftar request custom admin (kartu mobile & tabel desktop) | F12 |
+| `app/Livewire/Admin/CustomRequestDetail.php` | Detail request custom admin (tandai ditinjau, kirim penawaran harga & berat, tolak, batal, tombol WA) | F12 |
+| `resources/views/admin/custom-requests/show.blade.php` | Tampilan detail request custom admin & form penawaran | F12 |
+| `routes/shop/custom.php` | Route `GET /custom` (`custom`) dan `GET /custom/penawaran/{customRequest}` (`custom.offer`, `signed`) | F12 |
+| `routes/admin/custom-requests.php` | Route `admin.custom-requests.index` dan `admin.custom-requests.show` | F12 |
+| `tests/Feature/CustomRequestTest.php` | 5 skenario feature test request custom, upload maks 3 foto, admin penawaran, signed URL, checkout custom, kuota, dan penolakan | F12 |
 
 ## Log Fitur
 Entri terbaru di paling atas.
+
+### F12 — Request custom & penawaran · ✅ Selesai (siap PR) · 2026-12-19
+**Branch:** `feat/F12-request-custom-dan-penawaran`
+**Ringkasan:** Pembeli sekarang bisa mengajukan pesanan custom lewat `/custom` (kategori, deskripsi, warna, ukuran, tanggal butuh, no. WA, persetujuan kebijakan, dan upload maksimal 3 gambar referensi). Admin mengelola pengajuan di `/admin/custom-requests` untuk meninjau, menolak, atau mengirim penawaran harga & estimasi berat beserta tombol WhatsApp berisi tautan unik bertanda tangan (`URL::signedRoute`), lalu pembeli membuka link penawaran tersebut untuk menyetujui dan menyelesaikan checkout custom menjadi `Order` bertipe `custom` dengan status `menunggu_dp`.
+
+**File dibuat**
+| File | Fungsi |
+|---|---|
+| `app/Services/CustomRequestService.php` | Mengelola pengajuan request (upload maks 3 foto WebP lewat `ImageUploader`), transisi status `CustomRequestStatus`, penyimpanan penawaran/penolakan admin, signed URL penawaran, dan tautan WhatsApp ke pembeli |
+| `app/Livewire/Shop/CustomRequestForm.php` | Komponen form `/custom` dan daftar "Request Custom Saya" |
+| `resources/views/shop/custom.blade.php` | Tampilan halaman `/custom` mengikuti Design Guideline & referensi `4._pesan_custom.png` |
+| `app/Livewire/Shop/CustomRequestOffer.php` | Komponen halaman penawaran bertanda tangan (`/custom/penawaran/{customRequest}`) beserta checkout khusus custom |
+| `resources/views/shop/custom-offer.blade.php` | Tampilan detail & penawaran custom, tombol Tanya Admin, Batalkan, dan form Setujui & Bayar DP |
+| `resources/views/shop/partials/custom-progress.blade.php` | Partial indikator progress 3 langkah request custom |
+| `app/Livewire/Admin/CustomRequestsIndex.php` | Daftar request custom admin dengan pencarian dan filter status |
+| `resources/views/admin/custom-requests/index.blade.php` | Tampilan daftar request custom admin responsif (mobile & desktop) |
+| `app/Livewire/Admin/CustomRequestDetail.php` | Detail request custom admin untuk tandai ditinjau, kirim penawaran harga & berat, tolak, dan batalkan |
+| `resources/views/admin/custom-requests/show.blade.php` | Tampilan detail request custom admin & form penawaran |
+| `routes/shop/custom.php` | Route `GET /custom` (`custom`) dan `GET /custom/penawaran/{customRequest}` (`custom.offer`, `signed`) |
+| `routes/admin/custom-requests.php` | Route `admin.custom-requests.index` dan `admin.custom-requests.show` |
+| `tests/Feature/CustomRequestTest.php` | 5 test otomatis alur pengajuan hingga penawaran disetujui menjadi order `menunggu_dp`, validasi foto, signed URL, kuota, dan penolakan |
+
+**File diubah**
+| File | Perubahan | Milik |
+|---|---|---|
+| `app/Services/OrderService.php` | Mengekstrak helper bersama transaksi order dan menambah `createFromCustomRequest()` dengan `lockForUpdate()` pada `CustomRequest` serta kuota mingguan | sendiri |
+
+**Route baru:** `GET /custom` → `custom`, `GET /custom/penawaran/{customRequest}` → `custom.offer` (`signed`), `GET /admin/custom-requests` → `admin.custom-requests.index`, `GET /admin/custom-requests/{customRequest}` → `admin.custom-requests.show`
+**Database:** tidak ada migrasi baru
+**Variabel .env baru:** tidak ada
+**Paket baru:** tidak ada
+
+**Cara menguji**
+1. Jalankan `npm run build` dan `php artisan test --filter=CustomRequestTest` serta `php artisan test` (155 test lulus).
+2. Buka `/custom` di `php artisan serve`, ajukan request custom beserta foto inspirasi, lalu buka link penawaran atau login sebagai admin di `/admin/custom-requests`.
+3. Sebagai admin, isi harga penawaran & estimasi berat → klik **Kirim Penawaran** → klik **Kirim Penawaran via WA** (atau buka link signed URL) → klik **Setujui & Bayar DP**, isi alamat & kurir, lalu konfirmasi menjadi order `menunggu_dp`.
+4. Periksa tampilan di lebar HP `360 px` dan desktop.
+
+**Checklist "Selesai jika"** (dari docs/03)
+- [x] Satu request berjalan dari `diajukan` → `penawaran_dikirim` → `disetujui` → order `menunggu_dp` (`CustomRequestTest` lulus; total `php artisan test` 155/155 lulus)
+- [ ] Pemeriksaan visual langsung di browser pada lebar `360 px` dan desktop disarankan dicek cepat lewat `php artisan serve` sebelum merge PR (`npm run build` sudah diverifikasi sukses)
+
+**Dampak ke anggota lain:**
+- **Sabrina (F14 Dashboard):** route `admin.custom-requests.index` kini aktif sehingga menu sidebar dan badge jumlah request custom baru di dashboard otomatis muncul dan bisa diklik.
+- **Fikri (F01–F04):** menu "Pesan Custom" di header, bottom nav, footer, dan tombol "Ajukan Custom" pada produk tipe `custom` kini otomatis mengarah ke `/custom`.
+- **Shalwa (F16 Akun pelanggan):** halaman "Request Custom Saya" di akun pelanggan nanti dapat memakai `CustomRequestService::signedOfferUrl()`.
+
+**Catatan & TODO:**
+- Link penawaran pembeli memakai `URL::signedRoute` sehingga aman untuk pembeli tamu tanpa login dan tidak bisa dibuka tanpa signature valid.
+
+**Pesan commit:** `feat(F12): tambah pengajuan request custom, penawaran admin, dan checkout custom`
 
 ### F09 — Checkout & pembuatan pesanan · ✅ Selesai (siap PR) · 2026-12-15
 **Branch:** `feat/F09-checkout-dan-pembuatan-pesanan`
