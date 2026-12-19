@@ -8,7 +8,6 @@ use App\Enums\PaymentStatus;
 use App\Enums\ProductType;
 use App\Exceptions\InvalidStatusTransition;
 use App\Models\Order;
-use App\Models\Payment;
 use App\Models\Product;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
@@ -25,58 +24,6 @@ class AdminOrderService
         private readonly ImageUploader $uploader,
         private readonly ShippingService $shipping,
     ) {}
-
-    /**
-     * Sementara untuk F11 sebelum F10 (verifikasi pembayaran manual) selesai; diganti di F10.
-     * Memungkinkan admin membawa pesanan dari menunggu_dp/menunggu_pembayaran/menunggu_pelunasan sampai lunas.
-     */
-    public function confirmManualPayment(int $orderId): Order
-    {
-        return DB::transaction(function () use ($orderId): Order {
-            $order = Order::query()->lockForUpdate()->findOrFail($orderId);
-
-            [$targetStatus, $kind, $paidColumn] = match ($order->status) {
-                OrderStatus::MenungguDp => [OrderStatus::DpDibayar, PaymentKind::Dp, 'paid_dp_at'],
-                OrderStatus::MenungguPelunasan => [OrderStatus::Lunas, PaymentKind::Remaining, 'paid_full_at'],
-                OrderStatus::MenungguPembayaran => [OrderStatus::Lunas, PaymentKind::Full, 'paid_full_at'],
-                default => throw InvalidStatusTransition::between($order->status->label(), 'Konfirmasi Pembayaran'),
-            };
-
-            $order->transitionTo($targetStatus);
-
-            $now = now();
-            $order->update([$paidColumn => $now]);
-
-            $payment = $order->payments()
-                ->where('kind', $kind)
-                ->whereIn('status', [PaymentStatus::Pending, PaymentStatus::MenungguVerifikasi])
-                ->latest('id')
-                ->first();
-
-            if ($payment) {
-                $payment->update([
-                    'status' => PaymentStatus::Paid,
-                    'paid_at' => $now,
-                ]);
-            } else {
-                $amount = match ($kind) {
-                    PaymentKind::Dp => $order->dp_amount,
-                    PaymentKind::Remaining => $order->remaining_amount,
-                    PaymentKind::Full => $order->total,
-                };
-
-                $order->payments()->create([
-                    'kind' => $kind,
-                    'amount' => $amount,
-                    'method' => 'manual',
-                    'status' => PaymentStatus::Paid,
-                    'paid_at' => $now,
-                ]);
-            }
-
-            return $order->fresh(['items', 'payments']);
-        });
-    }
 
     public function startProduction(int $orderId): Order
     {

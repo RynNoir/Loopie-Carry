@@ -117,7 +117,7 @@ class AdminOrderTest extends TestCase
             'unit_price' => 100000,
             'line_total' => 100000,
         ]);
-        $order->payments()->create([
+        $dpPayment = $order->payments()->create([
             'kind' => PaymentKind::Dp,
             'amount' => 50000,
             'method' => 'manual',
@@ -128,8 +128,8 @@ class AdminOrderTest extends TestCase
 
         $component = Livewire::test(OrderDetail::class, ['order' => $order]);
 
-        // 1. menunggu_dp -> dp_dibayar
-        $component->call('confirmManualPayment')->assertHasNoErrors()->assertSet('statusJustChanged', true);
+        // 1. menunggu_dp -> dp_dibayar (via verifikasi F10)
+        $component->call('approvePayment', $dpPayment->id)->assertHasNoErrors()->assertSet('statusJustChanged', true);
         $order->refresh();
         $this->assertSame(OrderStatus::DpDibayar, $order->status);
         $this->assertNotNull($order->paid_dp_at);
@@ -155,8 +155,8 @@ class AdminOrderTest extends TestCase
         $this->assertSame(PaymentStatus::Pending, $remainingPayment->status);
         $this->assertNotNull($remainingPayment->expires_at);
 
-        // 4. menunggu_pelunasan -> lunas
-        $component->call('confirmManualPayment')->assertHasNoErrors();
+        // 4. menunggu_pelunasan -> lunas (via verifikasi F10)
+        $component->call('approvePayment', $remainingPayment->id)->assertHasNoErrors();
         $order->refresh();
         $this->assertSame(OrderStatus::Lunas, $order->status);
         $this->assertNotNull($order->paid_full_at);

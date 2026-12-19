@@ -136,28 +136,67 @@
                     </div>
                 @endif
 
-                {{-- Sementara untuk F11 sebelum F10 (verifikasi pembayaran manual) selesai; diganti di F10. --}}
-                @if (in_array($order->status, [\App\Enums\OrderStatus::MenungguDp, \App\Enums\OrderStatus::MenungguPelunasan, \App\Enums\OrderStatus::MenungguPembayaran], true))
+                @if ($canVerifyPayment && $activePayment)
                     <div class="space-y-3 rounded-input border border-line bg-canvas p-4">
-                        <p class="text-sm font-bold text-burgundy">
-                            @if ($order->status === \App\Enums\OrderStatus::MenungguDp)
-                                Konfirmasi DP ({{ rupiah($order->dp_amount) }})
-                            @elseif ($order->status === \App\Enums\OrderStatus::MenungguPelunasan)
-                                Konfirmasi Pelunasan ({{ rupiah($order->remaining_amount) }})
-                            @else
-                                Konfirmasi Pembayaran Lunas ({{ rupiah($order->total) }})
-                            @endif
-                        </p>
-                        <p class="text-xs text-muted">Aksi sementara sebelum modul verifikasi bukti transfer (F10) digabungkan.</p>
-                        <x-button size="sm" icon="payments" wire:click="confirmManualPayment" class="w-full">
-                            @if ($order->status === \App\Enums\OrderStatus::MenungguDp)
-                                Konfirmasi DP Diterima
-                            @elseif ($order->status === \App\Enums\OrderStatus::MenungguPelunasan)
-                                Konfirmasi Pelunasan Diterima
-                            @else
-                                Konfirmasi Pembayaran Lunas
-                            @endif
-                        </x-button>
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <p class="text-sm font-bold text-burgundy">
+                                Verifikasi {{ $activePayment->kind->label() }} ({{ rupiah($activePayment->amount) }})
+                            </p>
+                            <x-status-badge :status="$activePayment->status" />
+                        </div>
+
+                        @if ($activePayment->proof_path)
+                            <div class="rounded-input border border-line bg-white p-2">
+                                <img
+                                    src="{{ route('admin.payments.proof', $activePayment) }}"
+                                    alt="Bukti pembayaran #{{ $order->code }}"
+                                    class="mx-auto max-h-56 w-auto rounded-input object-contain"
+                                >
+                            </div>
+                        @else
+                            <p class="text-xs text-muted">Pembeli belum mengunggah foto bukti transfer.</p>
+                        @endif
+
+                        <div class="flex flex-wrap gap-2">
+                            <x-button
+                                size="sm"
+                                icon="check_circle"
+                                wire:click="approvePayment({{ $activePayment->id }})"
+                                wire:confirm="Terima pembayaran {{ $activePayment->kind->label() }} sebesar {{ rupiah($activePayment->amount) }}?"
+                                class="flex-1"
+                            >
+                                Terima
+                            </x-button>
+                            <x-button
+                                variant="danger"
+                                size="sm"
+                                icon="cancel"
+                                wire:click="$set('showRejectPaymentForm', true)"
+                                class="flex-1"
+                            >
+                                Tolak
+                            </x-button>
+                        </div>
+
+                        @if ($showRejectPaymentForm)
+                            <div class="space-y-3 rounded-input border border-danger-fg/30 bg-danger-bg/30 p-3">
+                                <x-input
+                                    name="paymentRejectReason"
+                                    label="Alasan Penolakan"
+                                    placeholder="Mis. nominal kurang atau bukti tidak jelas"
+                                    wire:model="paymentRejectReason"
+                                    class="[&_.input]:bg-white"
+                                />
+                                <div class="flex gap-2">
+                                    <x-button variant="secondary" size="sm" wire:click="$set('showRejectPaymentForm', false)" class="flex-1">Batal</x-button>
+                                    <x-button variant="danger" size="sm" wire:click="rejectPayment({{ $activePayment->id }})" class="flex-1">Konfirmasi Tolak</x-button>
+                                </div>
+                            </div>
+                        @endif
+
+                        <a href="{{ route('admin.payments.index') }}" class="block text-center text-xs font-bold text-burgundy hover:underline">
+                            Kelola semua bukti di menu Pembayaran →
+                        </a>
                     </div>
                 @endif
 
