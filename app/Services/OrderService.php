@@ -2,13 +2,16 @@
 
 namespace App\Services;
 
+use App\Enums\CustomRequestStatus;
 use App\Enums\OrderStatus;
 use App\Enums\PaymentKind;
 use App\Enums\PaymentStatus;
 use App\Enums\ProductType;
+use App\Models\CustomRequest;
 use App\Models\Order;
 use App\Models\Product;
 use App\Models\Setting;
+use Closure;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
@@ -70,17 +73,24 @@ class OrderService
         }
 
         $shippingQuote = $this->resolveShippingQuote(
-            $checkoutItems,
+            $this->shipping->calculateWeight(
+                $checkoutItems->map(fn (array $item) => [
+                    'product' => $item['product'],
+                    'qty' => $item['qty'],
+                ])->all()
+            ),
             (string) $data['destination_id'],
             $data['courier'] ?? null,
             $data['courier_service'] ?? null,
         );
 
-        $order = $this->persistOrderWithRetry(
-            $targetType,
-            $checkoutItems,
-            $data,
-            $shippingQuote,
+        $order = $this->persistWithCodeRetry(
+            fn (): Order => $this->executeCartTransaction(
+                $targetType,
+                $checkoutItems,
+                $data,
+                $shippingQuote,
+            )
         );
 
         // Bersihkan hanya item dengan tipe yang baru saja berhasil di-checkout setelah commit.
@@ -90,24 +100,65 @@ class OrderService
     }
 
     /**
-     * Hitung ulang berat dan verifikasi pilihan kurir terhadap ShippingService di server.
+     * Buat pesanan bertipe custom dari penawaran yang disetujui pembeli.
      *
-     * @param  Collection<int, array<string, mixed>>  $items
+     * @param  array{
+     *     guest_name: string,
+     *     guest_phone: string,
+     *     guest_email?: ?string,
+     *     address: string,
+     *     destination_id: string,
+     *     destination_label: string,
+     *     postal_code?: ?string,
+     *     courier?: ?string,
+     *     courier_service?: ?string,
+     *     notes?: ?string,
+     *     agreed_policy?: bool,
+     *     user_id?: ?int
+     * }  $data
+     */
+    public function createFromCustomRequest(CustomRequest $customRequest, array $data): Order
+    {
+        if (! ($data['agreed_policy'] ?? false)) {
+            throw new InvalidArgumentException('Anda wajib menyetujui Kebijakan Pre-order terlebih dahulu.');
+        }
+
+        if ($customRequest->status !== CustomRequestStatus::PenawaranDikirim) {
+            throw new InvalidArgumentException('Penawaran request custom ini tidak tersedia untuk disetujui.');
+        }
+
+        $offeredWeight = max(1, (int) ($customRequest->offered_weight_gram ?? 0));
+        $billableWeight = $this->shipping->calculateWeight([
+            ['weight_gram' => $offeredWeight, 'qty' => 1],
+        ]);
+
+        $shippingQuote = $this->resolveShippingQuote(
+            $billableWeight,
+            (string) $data['destination_id'],
+            $data['courier'] ?? null,
+            $data['courier_service'] ?? null,
+        );
+
+        return $this->persistWithCodeRetry(
+            fn (): Order => $this->executeCustomTransaction(
+                $customRequest->id,
+                $data,
+                $shippingQuote,
+            )
+        );
+    }
+
+    /**
+     * Hitung ulang ongkir dan verifikasi pilihan kurir terhadap ShippingService di server.
+     *
      * @return array{weight_gram: int, courier: ?string, courier_service: ?string, etd: ?string, shipping_cost: ?int}
      */
     private function resolveShippingQuote(
-        Collection $items,
+        int $weightGram,
         string $destinationId,
         ?string $courier,
         ?string $courierService,
     ): array {
-        $weightGram = $this->shipping->calculateWeight(
-            $items->map(fn (array $item) => [
-                'product' => $item['product'],
-                'qty' => $item['qty'],
-            ])->all()
-        );
-
         $quote = $this->shipping->cost($destinationId, $weightGram);
 
         if ($quote['fallback']) {
@@ -146,28 +197,17 @@ class OrderService
     }
 
     /**
-     * @param  Collection<int, array<string, mixed>>  $checkoutItems
-     * @param  array<string, mixed>  $data
-     * @param  array{weight_gram: int, courier: ?string, courier_service: ?string, etd: ?string, shipping_cost: ?int}  $shippingQuote
+     * @param  Closure(): Order  $callback
      */
-    private function persistOrderWithRetry(
-        ProductType $targetType,
-        Collection $checkoutItems,
-        array $data,
-        array $shippingQuote,
-    ): Order {
+    private function persistWithCodeRetry(Closure $callback): Order
+    {
         $attempts = 0;
 
         while ($attempts < 3) {
             $attempts++;
 
             try {
-                return DB::transaction(fn () => $this->executeTransaction(
-                    $targetType,
-                    $checkoutItems,
-                    $data,
-                    $shippingQuote,
-                ));
+                return DB::transaction($callback);
             } catch (QueryException $e) {
                 if ($attempts >= 3 || ! $this->isUniqueCodeViolation($e)) {
                     throw $e;
@@ -183,7 +223,7 @@ class OrderService
      * @param  array<string, mixed>  $data
      * @param  array{weight_gram: int, courier: ?string, courier_service: ?string, etd: ?string, shipping_cost: ?int}  $shippingQuote
      */
-    private function executeTransaction(
+    private function executeCartTransaction(
         ProductType $targetType,
         Collection $checkoutItems,
         array $data,
@@ -257,6 +297,80 @@ class OrderService
             $this->guardWeeklyPreorderQuota();
         }
 
+        return $this->createOrderWithPayment($targetType, $subtotal, $preparedItems, $data, $shippingQuote);
+    }
+
+    /**
+     * @param  array<string, mixed>  $data
+     * @param  array{weight_gram: int, courier: ?string, courier_service: ?string, etd: ?string, shipping_cost: ?int}  $shippingQuote
+     */
+    private function executeCustomTransaction(
+        int $customRequestId,
+        array $data,
+        array $shippingQuote,
+    ): Order {
+        $lockedRequest = CustomRequest::query()
+            ->with('category')
+            ->lockForUpdate()
+            ->findOrFail($customRequestId);
+
+        if ($lockedRequest->status !== CustomRequestStatus::PenawaranDikirim || $lockedRequest->order_id !== null) {
+            throw new InvalidArgumentException('Penawaran request custom ini sudah diproses atau tidak tersedia.');
+        }
+
+        $offeredPrice = (int) ($lockedRequest->offered_price ?? 0);
+        $offeredWeight = (int) ($lockedRequest->offered_weight_gram ?? 0);
+
+        if ($offeredPrice < 1 || $offeredWeight < 1) {
+            throw new InvalidArgumentException('Nominal penawaran atau estimasi berat belum lengkap.');
+        }
+
+        $this->guardWeeklyPreorderQuota();
+
+        $lockedRequest->transitionTo(CustomRequestStatus::Disetujui);
+
+        $categoryName = $lockedRequest->category?->name ?? 'Rajutan';
+        $optionsSnapshot = array_values(array_filter([
+            $lockedRequest->colors ? ['option' => 'Warna', 'value' => $lockedRequest->colors, 'extra_price' => 0] : null,
+            $lockedRequest->size_note ? ['option' => 'Ukuran', 'value' => $lockedRequest->size_note, 'extra_price' => 0] : null,
+        ]));
+
+        $preparedItems = [
+            [
+                'product_id' => null,
+                'product_name' => "Custom {$categoryName} (#REQ-{$lockedRequest->id})",
+                'selected_options' => $optionsSnapshot,
+                'qty' => 1,
+                'unit_price' => $offeredPrice,
+                'line_total' => $offeredPrice,
+            ],
+        ];
+
+        $order = $this->createOrderWithPayment(
+            ProductType::Custom,
+            $offeredPrice,
+            $preparedItems,
+            $data,
+            $shippingQuote,
+        );
+
+        $lockedRequest->update(['order_id' => $order->id]);
+
+        return $order;
+    }
+
+    /**
+     * @param  list<array<string, mixed>>  $preparedItems
+     * @param  array<string, mixed>  $data
+     * @param  array{weight_gram: int, courier: ?string, courier_service: ?string, etd: ?string, shipping_cost: ?int}  $shippingQuote
+     */
+    private function createOrderWithPayment(
+        ProductType $targetType,
+        int $subtotal,
+        array $preparedItems,
+        array $data,
+        array $shippingQuote,
+    ): Order {
         $shippingCost = $shippingQuote['shipping_cost'];
         $total = $subtotal + ($shippingCost ?? 0);
         $dpAmount = $targetType->usesDownPayment() ? $this->pricing->downPayment($subtotal) : 0;
@@ -372,4 +486,3 @@ class OrderService
             || (string) $e->getCode() === '23000';
     }
 }
-
