@@ -137,6 +137,11 @@
                     <div class="card p-5 sm:p-6 space-y-4">
                         <h2 class="heading h3">Alamat Pengiriman</h2>
 
+                        @include('shop.partials.saved-addresses', [
+                            'savedAddresses' => $savedAddresses,
+                            'selectedAddressId' => $selectedAddressId,
+                        ])
+
                         <div class="grid gap-4 sm:grid-cols-2">
                             <x-input name="guestName" label="Nama Penerima" wire:model="guestName" required />
                             <x-input name="guestPhone" label="Nomor WhatsApp / HP" type="tel" wire:model="guestPhone" required />
@@ -195,6 +200,15 @@
                             <x-input name="postalCode" label="Kode Pos (Opsional)" inputmode="numeric" wire:model="postalCode" />
                             <x-input name="notes" label="Catatan Tambahan (Opsional)" wire:model="notes" />
                         </div>
+
+                        @auth
+                            @if ($selectedAddressId === null)
+                                <label for="customSaveNewAddress" class="flex items-center gap-3 cursor-pointer pt-1">
+                                    <input id="customSaveNewAddress" type="checkbox" wire:model="saveNewAddress" class="checkbox">
+                                    <span class="text-sm text-ink">Simpan alamat ini ke buku alamat saya</span>
+                                </label>
+                            @endif
+                        @endauth
                     </div>
 
                     <div class="card p-5 sm:p-6 space-y-4">

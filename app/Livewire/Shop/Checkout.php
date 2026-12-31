@@ -3,6 +3,8 @@
 namespace App\Livewire\Shop;
 
 use App\Enums\ProductType;
+use App\Livewire\Shop\Concerns\HandlesSavedAddresses;
+use App\Services\AddressService;
 use App\Services\CartService;
 use App\Services\OrderService;
 use App\Services\PricingService;
@@ -14,6 +16,8 @@ use Livewire\Component;
 
 class Checkout extends Component
 {
+    use HandlesSavedAddresses;
+
     public string $guestName = '';
 
     public string $guestPhone = '';
@@ -48,7 +52,7 @@ class Checkout extends Component
 
     public bool $agreedPolicy = false;
 
-    public function mount(CartService $cart): void
+    public function mount(CartService $cart, AddressService $addresses, ShippingService $shipping): void
     {
         $summary = $cart->summary();
 
@@ -78,6 +82,7 @@ class Checkout extends Component
             $this->guestName = (string) ($user->name ?? '');
             $this->guestPhone = (string) ($user->phone ?? '');
             $this->guestEmail = (string) ($user->email ?? '');
+            $this->initializeSavedAddress($addresses, $shipping);
         }
     }
 
@@ -134,7 +139,7 @@ class Checkout extends Component
         $this->resetErrorBag('selectedShippingKey');
     }
 
-    public function placeOrder(CartService $cart, OrderService $orderService): void
+    public function placeOrder(CartService $cart, OrderService $orderService, AddressService $addresses): void
     {
         $summary = $cart->summary();
         $checkoutType = $summary['checkout_type'];
@@ -221,10 +226,17 @@ class Checkout extends Component
             return;
         }
 
+        $this->persistNewAddressIfRequested($addresses);
+
         $this->dispatch('cart-updated', count: $cart->totalQty());
 
         $signedUrl = URL::signedRoute('checkout.success', ['order' => $order->code]);
         $this->redirect($signedUrl, navigate: false);
+    }
+
+    protected function refreshShippingQuote(ShippingService $shipping): void
+    {
+        $this->refreshShipping(app(CartService::class), $shipping);
     }
 
     private function refreshShipping(CartService $cart, ShippingService $shipping): void
@@ -282,7 +294,7 @@ class Checkout extends Component
         return strtolower($service['courier']).'|'.$service['service'];
     }
 
-    public function render(CartService $cart, PricingService $pricing): View
+    public function render(CartService $cart, PricingService $pricing, AddressService $addresses): View
     {
         $summary = $cart->summary();
         $checkoutType = $summary['checkout_type'] ?? ProductType::Ready;
@@ -323,6 +335,7 @@ class Checkout extends Component
             'remainingLater' => $remainingLater,
             'activeStep' => $activeStep,
             'policyHours' => (int) setting('dp_expiry_hours', 24),
+            'savedAddresses' => $this->userSavedAddresses($addresses),
         ])->layout('layouts::shop', [
             'title' => 'Checkout',
             'description' => 'Lengkapi alamat pengiriman dan pilih kurir untuk menyelesaikan pesanan Loopie Carry Anda.',
@@ -331,4 +344,3 @@ class Checkout extends Component
         ]);
     }
 }
-

@@ -4,11 +4,13 @@ namespace App\Services;
 
 use App\Enums\ProductType;
 use App\Models\Product;
+use App\Models\User;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
 
 /**
- * Pengelola keranjang belanja di session (tamu).
+ * Pengelola keranjang belanja di session (tamu) dan sinkronisasi akun pelanggan (F16).
  * Harga, DP, dan stok selalu divalidasi dan dihitung ulang di server.
  */
 class CartService
@@ -16,6 +18,8 @@ class CartService
     private const SESSION_KEY = 'cart.items';
 
     private const CHECKOUT_TYPE_KEY = 'cart.checkout_type';
+
+    private const HYDRATED_USER_KEY = 'cart.hydrated_user_id';
 
     public function __construct(
         private readonly PricingService $pricing,
@@ -328,10 +332,102 @@ class CartService
     }
 
     /**
+     * Gabungkan keranjang session tamu ke keranjang tersimpan milik akun saat login (F16).
+     */
+    public function mergeGuestCartIntoUser(User $user): void
+    {
+        $guestItems = session(self::SESSION_KEY, []);
+        $guestItems = is_array($guestItems) ? $guestItems : [];
+
+        $accountItems = $this->loadAccountItems($user->id);
+
+        if ($guestItems === [] && $accountItems === []) {
+            session()->put(self::HYDRATED_USER_KEY, $user->id);
+
+            return;
+        }
+
+        $merged = $accountItems;
+        $combinedProductIds = array_unique(array_merge(
+            array_column($accountItems, 'product_id'),
+            array_column($guestItems, 'product_id')
+        ));
+
+        $products = Product::active()
+            ->with('options.values')
+            ->whereIn('id', $combinedProductIds)
+            ->get()
+            ->keyBy('id');
+
+        foreach ($guestItems as $rawItem) {
+            $productId = (int) ($rawItem['product_id'] ?? 0);
+            $product = $products->get($productId);
+
+            if (! $product || $product->type === ProductType::Custom) {
+                continue;
+            }
+
+            $selectedOptions = $this->normalizeOptions($rawItem['selected_options'] ?? []);
+            if (! $this->pricing->isComplete($product, $selectedOptions)) {
+                continue;
+            }
+
+            $key = $this->makeKey($product->id, $selectedOptions);
+            $qtyToAdd = max(1, (int) ($rawItem['qty'] ?? 1));
+            $currentQty = (int) ($merged[$key]['qty'] ?? 0);
+            $targetQty = $currentQty + $qtyToAdd;
+
+            if ($product->type === ProductType::Ready) {
+                $otherQty = 0;
+                foreach ($merged as $existingKey => $existing) {
+                    if ($existingKey !== $key && (int) $existing['product_id'] === $product->id) {
+                        $otherQty += max(0, (int) $existing['qty']);
+                    }
+                }
+
+                $maxForKey = max(0, $product->stock - $otherQty);
+                $targetQty = min($targetQty, $maxForKey);
+
+                if ($targetQty < 1) {
+                    continue;
+                }
+            }
+
+            $merged[$key] = [
+                'product_id' => $product->id,
+                'selected_options' => $selectedOptions,
+                'qty' => $targetQty,
+            ];
+        }
+
+        $this->persistAccountItems($user->id, $merged);
+        session()->put(self::HYDRATED_USER_KEY, $user->id);
+
+        if ($merged === []) {
+            session()->forget([self::SESSION_KEY, self::CHECKOUT_TYPE_KEY]);
+        } else {
+            session()->put(self::SESSION_KEY, $merged);
+        }
+    }
+
+    /**
      * @return array<string, array{product_id: int, selected_options: array<int, int>, qty: int}>
      */
     private function rawItems(): array
     {
+        $userId = auth()->id();
+
+        if ($userId !== null && session(self::HYDRATED_USER_KEY) !== $userId) {
+            $sessionRaw = session(self::SESSION_KEY, []);
+            if (! is_array($sessionRaw) || $sessionRaw === []) {
+                $accountItems = $this->loadAccountItems((int) $userId);
+                if ($accountItems !== []) {
+                    session()->put(self::SESSION_KEY, $accountItems);
+                }
+            }
+            session()->put(self::HYDRATED_USER_KEY, $userId);
+        }
+
         $raw = session(self::SESSION_KEY, []);
 
         return is_array($raw) ? $raw : [];
@@ -344,11 +440,62 @@ class CartService
     {
         if ($items === []) {
             session()->forget([self::SESSION_KEY, self::CHECKOUT_TYPE_KEY]);
+        } else {
+            session()->put(self::SESSION_KEY, $items);
+        }
+
+        if ($userId = auth()->id()) {
+            session()->put(self::HYDRATED_USER_KEY, $userId);
+            $this->persistAccountItems((int) $userId, $items);
+        }
+    }
+
+    /**
+     * @return array<string, array{product_id: int, selected_options: array<int, int>, qty: int}>
+     */
+    private function loadAccountItems(int $userId): array
+    {
+        $encoded = DB::table('user_carts')->where('user_id', $userId)->value('items');
+        if (! is_string($encoded) || $encoded === '') {
+            return [];
+        }
+
+        $decoded = json_decode($encoded, true);
+
+        return is_array($decoded) ? $decoded : [];
+    }
+
+    /**
+     * @param  array<string, array{product_id: int, selected_options: array<int, int>, qty: int}>  $items
+     */
+    private function persistAccountItems(int $userId, array $items): void
+    {
+        if ($items === []) {
+            DB::table('user_carts')->where('user_id', $userId)->delete();
 
             return;
         }
 
-        session()->put(self::SESSION_KEY, $items);
+        $now = now();
+        $exists = DB::table('user_carts')->where('user_id', $userId)->exists();
+
+        if ($exists) {
+            DB::table('user_carts')
+                ->where('user_id', $userId)
+                ->update([
+                    'items' => json_encode($items),
+                    'updated_at' => $now,
+                ]);
+
+            return;
+        }
+
+        DB::table('user_carts')->insert([
+            'user_id' => $userId,
+            'items' => json_encode($items),
+            'created_at' => $now,
+            'updated_at' => $now,
+        ]);
     }
 
     /**
