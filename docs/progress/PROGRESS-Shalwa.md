@@ -13,8 +13,8 @@
 | F07 | Keranjang | F03 | Gel. 3 · #11 | 🔀 Merged | `feat/F07-keranjang` | 2026-12-15 |
 | F09 | Checkout & pembuatan pesanan | F07, F08 | Gel. 3 · #13 | 🔀 Merged | `feat/F09-checkout-dan-pembuatan-pesanan` | 2026-12-15 |
 | F12 | Request custom & penawaran | F09, F11 | Gel. 3 · #15 | 🔀 Merged | `feat/F12-request-custom-dan-penawaran` | 2026-12-19 |
-| F13 | Lacak pesanan (tamu) | F10, F11 | Gel. 3 · #16 | ✅ Selesai (siap PR) | `feat/F13-lacak-pesanan-tamu` | 2026-12-19 |
-| F16 | Akun pelanggan & pesanan saya | F15 | Gel. 5 · #18 | ⬜ Belum | — | — |
+| F13 | Lacak pesanan (tamu) | F10, F11 | Gel. 3 · #16 | 🔀 Merged | `feat/F13-lacak-pesanan-tamu` | 2026-12-19 |
+| F16 | Akun pelanggan & pesanan saya | F15 | Gel. 5 · #18 | ✅ Selesai (siap PR) | `feat/F16-akun-pelanggan-dan-pesanan` | 2026-12-31 |
 | F18 | Tracking resi | F16 | Gel. 5 · #21 | ⬜ Belum | — | — |
 | F27 | Biteship (opsional) | Tahap 2 | Gel. 6 | ⬜ Belum | — | — |
 
@@ -28,7 +28,7 @@ Daftar kumulatif semua file yang dibuat/diubah Shalwa. Satu baris per file; perb
 | `routes/shop/shipping.php` | Route `GET /ongkir/tujuan` dan `POST /ongkir/cek` dengan rate limit | F08 |
 | `config/rajaongkir.php` | Konfigurasi API RajaOngkir Komerce, timeout 10 detik, cache 6 jam, dan `RAJAONGKIR_FAKE` | F08 |
 | `tests/Feature/ShippingServiceTest.php` | Test otomatis `ShippingService` dan endpoint ongkir (pakai `Http::fake()`) | F08 |
-| `app/Services/CartService.php` | Pengelola keranjang session (kunci unik produk+opsi, validasi stok, hitung ulang harga/DP via `PricingService`, deteksi & pisah tipe checkout) | F07 |
+| `app/Services/CartService.php` | Pengelola keranjang session & persisten akun `user_carts` (kunci unik produk+opsi, validasi stok, gabung keranjang tamu saat login, hitung ulang harga/DP via `PricingService`, deteksi & pisah tipe checkout) | F07, F16 |
 | `app/Livewire/Shop/Cart.php` | Komponen Livewire `/keranjang` (ubah qty, hapus item, aksi "Checkout yang ini dulu") | F07 |
 | `resources/views/shop/cart.blade.php` | Tampilan halaman keranjang (info DP, peringatan campur Ready & Pre-order, ringkasan kanan sticky, bar mobile, empty state) | F07 |
 | `resources/views/shop/partials/cart-item-card.blade.php` | Kartu item keranjang dengan stepper qty dan tombol hapus | F07 |
@@ -37,8 +37,8 @@ Daftar kumulatif semua file yang dibuat/diubah Shalwa. Satu baris per file; perb
 | `app/Livewire/Shop/ProductOptionPicker.php` | Menyambungkan `addToCart()` ke `CartService::add()` dan event `cart-updated` (commit terpisah, milik Fikri) | F07 |
 | `tests/Feature/CartTest.php` | 7 skenario test otomatis keranjang belanja (disesuaikan untuk redirect checkout di F09) | F07, F09 |
 | `app/Services/OrderService.php` | Pembuatan pesanan dalam `DB::transaction` dengan `lockForUpdate()`, retry kode unik, hitung ulang server, kuota mingguan, pembersihan keranjang, dan pembuatan order custom (F12) | F09, F12 |
-| `app/Livewire/Shop/Checkout.php` | Komponen Livewire `/checkout` (alamat, autocomplete RajaOngkir, pilih kurir, persetujuan kebijakan pre-order, submit pesanan) | F09 |
-| `resources/views/shop/checkout.blade.php` | Tampilan `/checkout` dengan stepper, kartu alamat/kurir/bayar, ringkasan sticky desktop & bar mobile | F09 |
+| `app/Livewire/Shop/Checkout.php` | Komponen Livewire `/checkout` (alamat tersimpan + opsi alamat baru, autocomplete RajaOngkir, pilih kurir, persetujuan kebijakan pre-order, submit pesanan) | F09, F16 |
+| `resources/views/shop/checkout.blade.php` | Tampilan `/checkout` dengan stepper, pemilih alamat tersimpan, kartu alamat/kurir/bayar, ringkasan sticky desktop & bar mobile | F09, F16 |
 | `app/Http/Controllers/Shop/CheckoutSuccessController.php` | Halaman konfirmasi & instruksi pembayaran manual `/checkout/sukses/{code}` (signed URL) | F09 |
 | `resources/views/shop/checkout-success.blade.php` | Tampilan kode pesanan, nominal bayar sekarang, batas waktu, rekening/QRIS | F09 |
 | `routes/shop/checkout.php` | Route `GET /checkout` (`checkout`) dan `GET /checkout/sukses/{order:code}` (`checkout.success`) | F09 |
@@ -46,8 +46,8 @@ Daftar kumulatif semua file yang dibuat/diubah Shalwa. Satu baris per file; perb
 | `app/Services/CustomRequestService.php` | Layanan ajukan request custom (maks 3 foto WebP), transisi status, kirim penawaran/tolak admin, signed URL, dan link WA pembeli | F12 |
 | `app/Livewire/Shop/CustomRequestForm.php` | Komponen Livewire `/custom` (form request custom + daftar "Request Custom Saya" dari sesi/akun) | F12 |
 | `resources/views/shop/custom.blade.php` | Tampilan `/custom` sesuai Design Guideline (`4._pesan_custom.png`) | F12 |
-| `app/Livewire/Shop/CustomRequestOffer.php` | Komponen Livewire `/custom/penawaran/{customRequest}` (detail penawaran & checkout khusus custom) | F12 |
-| `resources/views/shop/custom-offer.blade.php` | Tampilan detail & penawaran custom, tombol Tanya Admin, Batalkan, dan form Setujui & Bayar DP | F12 |
+| `app/Livewire/Shop/CustomRequestOffer.php` | Komponen Livewire `/custom/penawaran/{customRequest}` (detail penawaran, alamat tersimpan, & checkout khusus custom) | F12, F16 |
+| `resources/views/shop/custom-offer.blade.php` | Tampilan detail & penawaran custom, pemilih alamat tersimpan, tombol Tanya Admin, Batalkan, dan form Setujui & Bayar DP | F12, F16 |
 | `resources/views/shop/partials/custom-progress.blade.php` | Indikator progress 3 langkah request custom | F12 |
 | `app/Livewire/Admin/CustomRequestsIndex.php` | Daftar request custom admin dengan pencarian dan filter status | F12 |
 | `resources/views/admin/custom-requests/index.blade.php` | Tampilan daftar request custom admin (kartu mobile & tabel desktop) | F12 |
@@ -61,9 +61,97 @@ Daftar kumulatif semua file yang dibuat/diubah Shalwa. Satu baris per file; perb
 | `resources/views/shop/tracking.blade.php` | Tampilan `/lacak`: timeline status vertikal, foto hasil publik, kartu pembayaran + tombol bayar, kurir & resi (+ salin), dan item pesanan | F13 |
 | `routes/shop/tracking.php` | Route `GET /lacak` → `tracking` | F13 |
 | `tests/Feature/OrderTrackingTest.php` | 6 skenario feature test pelacakan tamu, normalisasi HP, proteksi kebocoran data, rate limit per IP, konsistensi tombol bayar F10, dan timeline semua status | F13 |
+| `database/migrations/2026_12_31_000000_create_user_carts_table.php` | Migrasi baru tabel `user_carts` untuk menyimpan isi keranjang akun pelanggan secara persisten | F16 |
+| `app/Listeners/MergeGuestCartOnLogin.php` | Listener otomatis saat event `Login` untuk menggabungkan keranjang session tamu ke keranjang akun pelanggan | F16 |
+| `app/Services/AddressService.php` | Layanan CRUD buku alamat pelanggan dan pengelolaan alamat utama tunggal dalam transaksi database | F16 |
+| `app/Livewire/Shop/Concerns/HandlesSavedAddresses.php` | Trait bersama komponen checkout reguler & custom untuk mengisi otomatis alamat utama, memilih alamat tersimpan, atau menyimpan alamat baru | F16 |
+| `resources/views/shop/partials/saved-addresses.blade.php` | Partial kartu pemilih alamat tersimpan & checkbox simpan alamat baru pada checkout | F16 |
+| `app/Livewire/Shop/Account/Profile.php` | Komponen Livewire `/akun` untuk edit nama, email, nomor HP, dan ganti kata sandi pelanggan | F16 |
+| `app/Livewire/Shop/Account/AddressBook.php` | Komponen Livewire `/akun/alamat` untuk daftar, tambah/ubah, hapus, jadikan utama, dan autocomplete kecamatan RajaOngkir | F16 |
+| `app/Livewire/Shop/Account/OrdersIndex.php` | Komponen Livewire `/akun/pesanan` untuk riwayat pesanan milik pelanggan beserta filter status & pencarian | F16 |
+| `app/Livewire/Shop/Account/OrderDetail.php` | Komponen Livewire `/akun/pesanan/{order:code}` untuk detail pesanan, timeline status, foto hasil, dan tombol bayar/pelunasan | F16 |
+| `app/Livewire/Shop/Account/CustomRequestsIndex.php` | Komponen Livewire `/akun/custom` untuk daftar request custom milik pelanggan dengan tautan penawaran & buat request baru | F16 |
+| `resources/views/shop/account/profile.blade.php` | Tampilan `/akun` (ringkasan akun, edit profil, & form ganti sandi) | F16 |
+| `resources/views/shop/account/addresses.blade.php` | Tampilan `/akun/alamat` (daftar kartu alamat + form tambah/edit alamat & autocomplete kecamatan) | F16 |
+| `resources/views/shop/account/orders.blade.php` | Tampilan `/akun/pesanan` (filter status, kartu pesanan, info nominal bayar, dan aksi detail/bayar) | F16 |
+| `resources/views/shop/account/order-detail.blade.php` | Tampilan `/akun/pesanan/{code}` (timeline, foto hasil, kartu pembayaran + tombol bayar, pengiriman & item) | F16 |
+| `resources/views/shop/account/custom-requests.blade.php` | Tampilan `/akun/custom` (daftar request custom, estimasi/catatan penawaran, dan tautan penawaran) | F16 |
+| `resources/views/shop/account/partials/nav.blade.php` | Header dan tab navigasi area akun pelanggan (mobile horizontal scroll & desktop sidebar/tabs) | F16 |
+| `routes/shop/account.php` | Route area akun `/akun`, `/akun/alamat`, `/akun/pesanan`, `/akun/pesanan/{order:code}`, `/akun/custom` (middleware `auth`) | F16 |
+| `tests/Feature/AccountTest.php` | 5 skenario feature test proteksi auth, edit profil/sandi, buku alamat + isolasi user, gabung keranjang saat login, checkout alamat tersimpan, serta Pesanan Saya & Request Custom Saya | F16 |
 
 ## Log Fitur
 Entri terbaru di paling atas.
+
+### F16 — Akun pelanggan & pesanan saya · ✅ Selesai (siap PR) · 2026-12-31
+**Branch:** `feat/F16-akun-pelanggan-dan-pesanan`
+**Ringkasan:** Pelanggan kini dapat masuk ke halaman akun untuk mengubah profil dan kata sandi, mengelola buku alamat lengkap dengan autocomplete tujuan RajaOngkir, melihat daftar serta detail pesanan beserta timeline dan tombol bayar/pelunasan, dan memantau request custom miliknya. Isi keranjang session saat masih tamu otomatis digabungkan ke keranjang akun ketika login, sementara halaman checkout reguler dan checkout penawaran custom otomatis mengisi alamat utama dan mengizinkan ganti atau simpan alamat baru.
+
+**File dibuat**
+| File | Fungsi |
+|---|---|
+| `database/migrations/2026_12_31_000000_create_user_carts_table.php` | Migrasi baru tabel `user_carts` untuk menyimpan keranjang akun pelanggan |
+| `app/Listeners/MergeGuestCartOnLogin.php` | Listener otomatis event `Login` untuk menggabungkan keranjang tamu ke keranjang akun |
+| `app/Services/AddressService.php` | Layanan CRUD buku alamat dan jaminan satu alamat utama per pengguna |
+| `app/Livewire/Shop/Concerns/HandlesSavedAddresses.php` | Trait pemilih alamat tersimpan & opsi simpan alamat baru untuk komponen checkout |
+| `resources/views/shop/partials/saved-addresses.blade.php` | Partial kartu pilihan alamat tersimpan & checkbox simpan alamat di checkout |
+| `app/Livewire/Shop/Account/Profile.php` | Komponen Livewire `/akun` (edit profil & ganti kata sandi) |
+| `app/Livewire/Shop/Account/AddressBook.php` | Komponen Livewire `/akun/alamat` (CRUD alamat & autocomplete tujuan) |
+| `app/Livewire/Shop/Account/OrdersIndex.php` | Komponen Livewire `/akun/pesanan` (daftar riwayat pesanan pelanggan) |
+| `app/Livewire/Shop/Account/OrderDetail.php` | Komponen Livewire `/akun/pesanan/{order:code}` (detail, timeline, & tombol bayar) |
+| `app/Livewire/Shop/Account/CustomRequestsIndex.php` | Komponen Livewire `/akun/custom` (daftar request custom pelanggan) |
+| `resources/views/shop/account/profile.blade.php` | Tampilan profil & ubah sandi pelanggan |
+| `resources/views/shop/account/addresses.blade.php` | Tampilan buku alamat pelanggan |
+| `resources/views/shop/account/orders.blade.php` | Tampilan daftar Pesanan Saya |
+| `resources/views/shop/account/order-detail.blade.php` | Tampilan detail Pesanan Saya + timeline & tombol bayar |
+| `resources/views/shop/account/custom-requests.blade.php` | Tampilan daftar Request Custom Saya |
+| `resources/views/shop/account/partials/nav.blade.php` | Navigasi tab area akun pelanggan |
+| `routes/shop/account.php` | Route akun pelanggan dengan middleware `auth` |
+| `tests/Feature/AccountTest.php` | 5 skenario feature test lengkap fitur F16 |
+
+**File diubah**
+| File | Perubahan | Milik |
+|---|---|---|
+| `app/Services/CartService.php` | Persistensi keranjang ke `user_carts` saat login dan `mergeGuestCartIntoUser()` dengan pembatasan stok | Shalwa |
+| `app/Livewire/Shop/Checkout.php` | Prefill alamat utama, pemilih alamat tersimpan, dan simpan alamat baru setelah checkout | Shalwa |
+| `resources/views/shop/checkout.blade.php` | Menyisipkan partial pilihan alamat tersimpan pada formulir alamat checkout | Shalwa |
+| `app/Livewire/Shop/CustomRequestOffer.php` | Prefill alamat utama, pemilih alamat tersimpan, dan simpan alamat baru pada checkout penawaran custom | Shalwa |
+| `resources/views/shop/custom-offer.blade.php` | Menyisipkan partial pilihan alamat tersimpan pada checkout penawaran custom | Shalwa |
+
+**Route baru:**
+- `GET /akun` → `account` (`auth`)
+- `GET /akun/alamat` → `account.addresses` (`auth`)
+- `GET /akun/pesanan` → `account.orders` (`auth`)
+- `GET /akun/pesanan/{order:code}` → `account.orders.show` (`auth`)
+- `GET /akun/custom` → `account.custom-requests` (`auth`)
+**Database:** Migrasi baru `database/migrations/2026_12_31_000000_create_user_carts_table.php` (tabel `user_carts`). Jalankan `php artisan migrate`.
+**Variabel .env baru:** tidak ada
+**Paket baru:** tidak ada
+
+**Cara menguji**
+1. Jalankan `php artisan migrate` lalu masuk/daftar sebagai pelanggan (mis. `POST /login` atau halaman `/masuk`/`/daftar`).
+2. Tambahkan produk ke keranjang saat belum login, lalu login dan pastikan isi keranjang ikut tergabung di `/keranjang`.
+3. Buka `/akun` (ubah profil & sandi), `/akun/alamat` (tambah/edit/jadikan utama/hapus alamat dengan autocomplete kecamatan), `/akun/pesanan`, `/akun/pesanan/{kode}` (cek timeline & tombol bayar ke halaman pembayaran F10), dan `/akun/custom`.
+4. Buka `/checkout` dan `/custom/penawaran/{id}` saat sudah login dan memiliki alamat tersimpan: pastikan alamat utama terisi otomatis dan ongkir langsung dihitung.
+5. `php artisan test --filter=AccountTest` (dan `php artisan test`).
+
+**Checklist "Selesai jika"** (dari docs/03)
+- [x] Register/login pelanggan tersedia (Fortify `/daftar` & `/masuk`) dan halaman akun `/akun` terlindungi middleware `auth`
+- [x] Profil & sandi dapat diperbarui serta buku alamat (CRUD + alamat utama + autocomplete tujuan RajaOngkir) terisolasi per pelanggan
+- [x] Keranjang session tamu digabung otomatis ke keranjang akun saat login (`MergeGuestCartOnLogin` + `CartService`)
+- [x] Checkout reguler & custom memakai alamat tersimpan (otomatis mengisi alamat utama, bisa ganti alamat, dan opsi simpan alamat baru)
+- [x] Halaman Pesanan Saya (`/akun/pesanan` & `/akun/pesanan/{code}`) menampilkan riwayat, detail, timeline, foto hasil, dan tombol bayar/pelunasan serta Request Custom Saya (`/akun/custom`) menampilkan daftar request milik pelanggan
+
+**Dampak ke anggota lain:**
+- **Sabrina (F17 Midtrans):** tombol bayar/pelunasan di `OrderDetail` mengarah ke route `payment.show` dan `Account` / `OrderDetail` siap dipakai setelah F16 di-merge.
+- **Shalwa (F18 Tracking resi):** `OrderDetail` menampilkan kurir & nomor resi pesanan sehingga F18 dapat menambahkan pelacakan resi pada tampilan detail pesanan pelanggan.
+- **Semua penguji lokal:** perlu menjalankan `php artisan migrate` karena ada tabel baru `user_carts`.
+
+**Catatan & TODO:**
+- Fitur `F15` (Uji & deploy MVP, Gelombang 4) belum di-merge ke `main`, namun atas arahan pemilik tugas (`Shalwa`), `F16` dikerjakan lebih dulu dan seluruh 166 feature/unit test berjalan lulus.
+- `app/Models/User.php` dan file Fortify milik Reyhan tidak diubah sama sekali; relasi ke `user_carts` dikelola lewat `DB::table('user_carts')` di `CartService`, dan penggabungan keranjang didengarkan otomatis oleh `MergeGuestCartOnLogin`.
+
+**Pesan commit:** `feat(F16): tambah akun pelanggan, buku alamat, gabung keranjang login, dan pesanan saya`
 
 ### F13 — Lacak pesanan (tamu) · ✅ Selesai (siap PR) · 2026-12-19
 **Branch:** `feat/F13-lacak-pesanan-tamu`

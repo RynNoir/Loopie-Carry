@@ -3,7 +3,9 @@
 namespace App\Livewire\Shop;
 
 use App\Enums\CustomRequestStatus;
+use App\Livewire\Shop\Concerns\HandlesSavedAddresses;
 use App\Models\CustomRequest;
+use App\Services\AddressService;
 use App\Services\CustomRequestService;
 use App\Services\OrderService;
 use App\Services\PricingService;
@@ -20,6 +22,8 @@ use Livewire\Component;
 ])]
 class CustomRequestOffer extends Component
 {
+    use HandlesSavedAddresses;
+
     public CustomRequest $customRequest;
 
     public bool $showCheckout = false;
@@ -58,7 +62,7 @@ class CustomRequestOffer extends Component
 
     public bool $agreedPolicy = false;
 
-    public function mount(CustomRequest $customRequest): void
+    public function mount(CustomRequest $customRequest, AddressService $addresses, ShippingService $shipping): void
     {
         $this->customRequest = $customRequest->load(['category', 'images', 'order']);
         $this->guestName = (string) $this->customRequest->guest_name;
@@ -66,6 +70,7 @@ class CustomRequestOffer extends Component
 
         if ($user = auth()->user()) {
             $this->guestEmail = (string) ($user->email ?? '');
+            $this->initializeSavedAddress($addresses, $shipping);
         }
     }
 
@@ -142,7 +147,7 @@ class CustomRequestOffer extends Component
         $this->resetErrorBag('selectedShippingKey');
     }
 
-    public function approveAndCheckout(OrderService $orderService): void
+    public function approveAndCheckout(OrderService $orderService, AddressService $addresses): void
     {
         $this->customRequest->refresh();
 
@@ -222,7 +227,14 @@ class CustomRequestOffer extends Component
             return;
         }
 
+        $this->persistNewAddressIfRequested($addresses);
+
         $this->redirect(URL::signedRoute('checkout.success', ['order' => $order->code]), navigate: false);
+    }
+
+    protected function refreshShippingQuote(ShippingService $shipping): void
+    {
+        $this->refreshShipping($shipping);
     }
 
     private function refreshShipping(ShippingService $shipping): void
@@ -272,7 +284,7 @@ class CustomRequestOffer extends Component
         return strtolower($service['courier']).'|'.$service['service'];
     }
 
-    public function render(PricingService $pricing): View
+    public function render(PricingService $pricing, AddressService $addresses): View
     {
         $request = $this->customRequest->fresh(['category', 'images', 'order']);
         $offeredPrice = (int) ($request->offered_price ?? 0);
@@ -297,6 +309,7 @@ class CustomRequestOffer extends Component
             'shippingCost' => $shippingCost,
             'remainingLater' => $remainingLater,
             'orderSuccessUrl' => $orderSuccessUrl,
+            'savedAddresses' => $this->userSavedAddresses($addresses),
         ])->layout('layouts::shop', [
             'title' => "Request #REQ-{$request->id}",
             'back' => route('custom'),

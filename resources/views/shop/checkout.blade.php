@@ -47,6 +47,11 @@
                         <x-type-label :type="$checkoutType" />
                     </div>
 
+                    @include('shop.partials.saved-addresses', [
+                        'savedAddresses' => $savedAddresses,
+                        'selectedAddressId' => $selectedAddressId,
+                    ])
+
                     <div class="grid gap-4 sm:grid-cols-2">
                         <x-input name="guestName" label="Nama Penerima" wire:model="guestName" placeholder="Contoh: Nadia Putri" required />
                         <x-input name="guestPhone" label="Nomor WhatsApp / HP" type="tel" wire:model="guestPhone" placeholder="0812-xxxx-xxxx" required />
@@ -111,6 +116,15 @@
                         <x-input name="postalCode" label="Kode Pos (Opsional)" inputmode="numeric" wire:model="postalCode" placeholder="55281" />
                         <x-input name="notes" label="Catatan Pesanan (Opsional)" wire:model="notes" placeholder="Catatan warna pita, ucapan, dll." />
                     </div>
+
+                    @auth
+                        @if ($selectedAddressId === null)
+                            <label for="saveNewAddress" class="flex items-center gap-3 cursor-pointer pt-1">
+                                <input id="saveNewAddress" type="checkbox" wire:model="saveNewAddress" class="checkbox">
+                                <span class="text-sm text-ink">Simpan alamat ini ke buku alamat saya</span>
+                            </label>
+                        @endif
+                    @endauth
                 </div>
 
                 {{-- 2. Pilih Pengiriman --}}
